@@ -1,0 +1,115 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PostCard from "../components/PostCard.astro";
+import { AUTHOR_PROFILE } from "../data/site";
+import { collectTagCounts, getPublishedPosts } from "../utils/posts";
+
+const allPosts = await getPublishedPosts();
+const sortedForHome = [...allPosts].sort((a, b) => {
+  if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+  return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+});
+const tagCounts = collectTagCounts(allPosts);
+---
+<BaseLayout>
+  <!-- Minimal, Airy KuaileBozi Greeting Strip (Zero Academic Resume Clutter!) -->
+  <section class="glass-card welcome-strip">
+    <div class="welcome-identity">
+      <img
+        class="welcome-avatar"
+        src={AUTHOR_PROFILE.avatar}
+        alt={AUTHOR_PROFILE.name}
+        width="54"
+        height="54"
+      />
+      <div class="welcome-text">
+        <h1>{AUTHOR_PROFILE.greeting}</h1>
+        <p>{AUTHOR_PROFILE.tagline}</p>
+      </div>
+    </div>
+
+    <div class="welcome-actions">
+      <a class="btn-primary" href="/posts/" data-non-owner-only>📖 浏览技术文章</a>
+      <a class="btn-primary" href="/studio/" data-owner-only>✎ 写一篇新博客</a>
+      <a class="btn-secondary" href="/security/" data-owner-only>🛡️ 安全管理台</a>
+      <a class="btn-pink" href="/gacha/">💎 阿罗娜十连抽卡</a>
+    </div>
+  </section>
+
+  <div class="home-columns">
+    <!-- Main Blog Stream -->
+    <section class="feed-column" aria-label="最新博客文章">
+      <div class="glass-card" style="padding:13px 20px;">
+        <div class="section-bar">
+          <div>
+            <span class="panel-label">BLOG STREAM</span>
+            <h2>最新文章与技术折腾</h2>
+          </div>
+          <a class="section-more" href="/posts/">全部归档与搜索 →</a>
+        </div>
+      </div>
+
+      <!-- Dynamically hydrated Instant Browser-Published Posts appear right here! -->
+      <div class="post-list" data-instant-posts-slot hidden></div>
+
+      <div class="post-list">
+        {sortedForHome.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Playful, Lightweight Right Widget Rail -->
+    <aside class="side-column" aria-label="趣味小挂件与标签">
+      <section class="glass-card fortune-widget">
+        <span class="panel-label">SCHALE PLAYGROUND</span>
+        <h2 style="margin:0;font-size:1.12rem;color:var(--ink-strong);">
+          💠 阿罗娜今日手气签
+        </h2>
+        <div class="fortune-result" id="homeFortuneResult">
+          点击下方按钮，看看今天写代码还是抽卡更容易出彩光～
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn-secondary" id="homeFortuneBtn" type="button" style="flex:1;">
+            ✨ 抽今日运势
+          </button>
+          <a class="btn-pink" href="/gacha/" style="flex:1;">
+            去抽十连 →
+          </a>
+        </div>
+      </section>
+
+      <section class="glass-card">
+        <div class="section-bar" style="margin-bottom:10px;">
+          <div>
+            <span class="panel-label">TOPICS</span>
+            <h2 style="font-size:1.1rem;">话题标签</h2>
+          </div>
+          <a class="section-more" href="/tags/">全部 →</a>
+        </div>
+        <div class="tag-row">
+          {tagCounts.map(({ tag, count }) => (
+            <a class="tag-chip" href={`/tags/${encodeURIComponent(tag)}/`}>
+              #{tag} ({count})
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="glass-card" style="padding:15px 18px;display:grid;gap:8px;">
+        <span class="panel-label">QUICK PORTALS</span>
+        <div style="display:grid;gap:8px;">
+          <a class="btn-secondary" href="/studio/" style="justify-content:flex-start;" data-owner-only>
+            ✎ 打开多字体富文本发博台
+          </a>
+          <a class="btn-secondary" href="/security/" style="justify-content:flex-start;" data-owner-only>
+            🛡️ 打开全站安全与留言闸门
+          </a>
+          <a class="btn-secondary" href="/guestbook/" style="justify-content:flex-start;">
+            💬 去 MomoTalk 留言板踩一脚
+          </a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostCard from "../../components/PostCard.astro";
+import { collectTagCounts, getPublishedPosts, type PostEntry } from "../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = collectTagCounts(posts);
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: PostEntry[];
+}
+
+const { tag, posts } = Astro.props;
+---
+<BaseLayout title={`#${tag} 专题文章`} description={`标签 #${tag} 下的全部 VM 系统架构技术博文。`}>
+  <section class="glass-card">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+      <div>
+        <span class="eyebrow">TOPIC ARCHIVE</span>
+        <h1 style="margin:8px 0 4px;font-size:clamp(1.55rem,3vw,2.1rem);color:var(--ink-strong);">
+          #{tag}
+        </h1>
+        <p style="margin:0;color:var(--muted);font-size:0.92rem;">
+          该标签下共收录 {posts.length} 篇相关技术文章。
+        </p>
+      </div>
+      <a class="btn-secondary" href="/tags/">← 查看全部标签</a>
+    </div>
+  </section>
+
+  <section class="post-list">
+    {posts.map((post) => (
+      <PostCard post={post} />
+    ))}
+  </section>
+</BaseLayout>

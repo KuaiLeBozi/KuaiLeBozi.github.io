@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Comments from "../../components/Comments.astro";
+---
+<BaseLayout title="文章阅读" description="浏览在沙勒写作台发布的博客文章。">
+  <div class="article-grid" style="grid-template-columns:1fr;">
+    <article class="prose-surface" id="localPostArticle" data-local-post-reader>
+      <img class="article-cover-banner" id="localPostCover" alt="" hidden />
+
+      <header class="article-header">
+        <div class="post-card-meta">
+          <a class="btn-secondary" href="/posts/" style="min-height:28px;padding:2px 10px;font-size:0.76rem;">
+            ← 文章列表
+          </a>
+          <span class="local-pill">✨ 网页端即发文章</span>
+          <span class="category-pill" id="localPostCategory">技术乐趣</span>
+          <time id="localPostDate"></time>
+          <a class="tag-chip" id="localPostEditLink" href="/studio/" data-owner-only>✎ 继续编辑</a>
+        </div>
+
+        <h1 id="localPostTitle">正在加载文章...</h1>
+        <p class="article-summary" id="localPostSummary"></p>
+        <div class="tag-row" id="localPostTags"></div>
+      </header>
+
+      <div class="prose-content" id="localPostBody"></div>
+
+      <Comments issueTerm="local-posts" />
+    </article>
+  </div>
+</BaseLayout>

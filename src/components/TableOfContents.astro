@@ -1,0 +1,29 @@
+---
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  headings: HeadingItem[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+{tocHeadings.length > 0 && (
+  <aside class="toc-card" aria-label="文章目录">
+    <span class="panel-label">SCHALE INDEX</span>
+    <h2 class="toc-title">本文目录</h2>
+    <ul class="toc-list">
+      {tocHeadings.map((heading) => (
+        <li class={`toc-item-depth-${heading.depth}`}>
+          <a class="toc-link" href={`#${heading.slug}`}>
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}

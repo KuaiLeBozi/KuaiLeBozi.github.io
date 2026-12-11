@@ -1,0 +1,51 @@
+---
+import { MUSIC_TRACKS } from "../data/site";
+---
+<aside class="fixed-player" id="fixedPlayer" aria-label="蔚蓝档案 OST 音乐播放器">
+  <div class="player-head">
+    <button class="music-toggle" id="musicToggle" type="button" aria-label="播放音乐">
+      <span class="music-icon" aria-hidden="true"></span>
+    </button>
+
+    <div class="player-title-wrap">
+      <span class="player-kicker">Schale OST · Now Playing</span>
+      <strong id="musicTitle">{MUSIC_TRACKS[0].title}</strong>
+    </div>
+
+    <button
+      class="player-resize"
+      id="playerResize"
+      type="button"
+      aria-label="收起播放器"
+      aria-pressed="false"
+      title="收起/展开播放器"
+    >
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="player-body">
+    <div class="music-controls" aria-label="曲目切换">
+      <button class="music-control" id="musicPrev" type="button" aria-label="上一首">&lt;</button>
+      <select class="music-select" id="musicSelect" aria-label="选择曲目">
+        {MUSIC_TRACKS.map((track, idx) => (
+          <option value={String(idx)}>{track.title}</option>
+        ))}
+      </select>
+      <button class="music-control" id="musicNext" type="button" aria-label="下一首">&gt;</button>
+    </div>
+
+    <div class="music-volume-row" aria-label="音量调节">
+      <span class="volume-tag">VOL</span>
+      <button class="music-control" id="musicVolumeDown" type="button" aria-label="降低音量">-</button>
+      <span class="music-volume-badge" id="musicVolumeLabel">38%</span>
+      <button class="music-control" id="musicVolumeUp" type="button" aria-label="提高音量">+</button>
+    </div>
+  </div>
+
+  <audio
+    id="siteMusic"
+    preload="metadata"
+    data-tracks={JSON.stringify(MUSIC_TRACKS)}
+  ></audio>
+</aside>

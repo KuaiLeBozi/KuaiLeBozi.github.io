@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { collectTagCounts, getPublishedPosts } from "../../utils/posts";
+
+const posts = await getPublishedPosts();
+const tagCounts = collectTagCounts(posts);
+---
+<BaseLayout title="技术标签索引" description="按 VM 系统架构专题标签浏览全部技术文章。">
+  <section class="glass-card">
+    <span class="eyebrow">SCHALE TAXONOMY · 标签索引</span>
+    <h1 style="margin:8px 0 8px;font-size:clamp(1.6rem,3vw,2.2rem);color:var(--ink-strong);">
+      技术主题标签 ({tagCounts.length})
+    </h1>
+    <p style="margin:0 0 18px;color:var(--muted);font-size:0.94rem;">
+      点击任一专题标签即可查看该子方向下的全部系统剖析与实验文章。
+    </p>
+
+    <div class="tag-row" style="gap:10px;">
+      {tagCounts.map(({ tag, count }) => (
+        <a
+          class="tag-chip"
+          style="padding:7px 14px;font-size:0.88rem;"
+          href={`/tags/${encodeURIComponent(tag)}/`}
+        >
+          #{tag} · {count} 篇
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Comments from "../components/Comments.astro";
+import { AUTHOR_PROFILE } from "../data/site";
+---
+<BaseLayout title="MomoTalk 留言板" description="KuaileBozi 个人博客的沙勒通讯留言板。">
+  <section class="glass-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img
+          class="welcome-avatar"
+          src={AUTHOR_PROFILE.avatar}
+          alt={AUTHOR_PROFILE.name}
+          width="52"
+          height="52"
+        />
+        <div>
+          <span class="eyebrow">MOMOTALK GUESTBOOK</span>
+          <h1 style="margin:4px 0 2px;font-size:1.55rem;color:var(--ink-strong);">
+            KuaileBozi 的留言板
+          </h1>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+            随便聊聊技术乐趣、好玩的代码或者晒一晒刚抽到的三星学生吧 (≧▽≦)！
+          </p>
+        </div>
+      </div>
+
+      <a class="btn-pink" href="/gacha/">💎 去试试手气抽十连</a>
+    </div>
+
+    <Comments
+      issueTerm="/"
+      heading="MomoTalk · 访客自由频道"
+      hint="无需登录任何账号！选一个喜欢的光环头像或填入 QQ 号同步头像就能直接发消息～"
+    />
+  </section>
+</BaseLayout>

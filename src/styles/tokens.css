@@ -1,0 +1,147 @@
+/* Local zero-latency rounded fallback font bundled with Memorial Lobby */
+@font-face {
+  font-family: "SchaleRoundLocal";
+  src: url("/live-bg/assets/font.51afcd97-DRYLDeN3.TTF") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Blue Archive Schale Palette */
+  --blue-950: #082b64;
+  --blue-900: #103a7d;
+  --blue-800: #1454ad;
+  --blue-700: #1279dc;
+  --blue-500: #27a8ff;
+  --blue-300: #8fdcff;
+  --cyan-200: #bdf3ff;
+  --pink-accent: #ff8fb8;
+  --yellow-accent: #ffe27a;
+
+  /* Typography Ink (WCAG AA contrast over frosted glass) */
+  --ink-strong: #10284e;
+  --ink: #1c355e;
+  --ink-body: #253f69;
+  --muted: #51698e;
+  --muted-soft: #6c83a6;
+
+  /* Layered Glassmorphism Surfaces */
+  --surface-topbar: rgba(247, 252, 255, 0.86);
+  --surface-card: rgba(250, 253, 255, 0.80);
+  --surface-card-hover: rgba(255, 255, 255, 0.90);
+  --surface-prose: rgba(255, 255, 255, 0.91);
+  --surface-player: rgba(247, 252, 255, 0.90);
+  --surface-chip: rgba(233, 246, 255, 0.88);
+  --surface-code: #0b1930;
+
+  /* Borders & Shadows */
+  --line: rgba(65, 178, 255, 0.46);
+  --line-strong: rgba(39, 168, 255, 0.78);
+  --line-soft: rgba(112, 198, 255, 0.30);
+  --shadow-card: 0 14px 34px rgba(12, 58, 118, 0.13);
+  --shadow-float: 0 18px 42px rgba(10, 52, 110, 0.20);
+
+  /* Radii & Spacing (softer rounded corners to match cute rounded font!) */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --container-max: 1150px;
+  --mobile-player-clearance: 136px;
+
+  /* Cute & Comfortable Rounded Font Stacks */
+  --font-cute: "Nunito", "寒蝉全圆体", "SchaleRoundLocal", "YouYuan", "幼圆",
+    "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-reading: "Nunito", "LXGW WenKai Screen", "LXGW WenKai", "SchaleRoundLocal",
+    "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-sans: var(--font-cute);
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono",
+    monospace;
+}
+
+body[data-font-mode="reading"] {
+  --font-sans: var(--font-reading);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 92px;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1.72;
+  background: #dff5ff;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Prevent heavy faux-bold smearing on cute rounded Chinese glyphs */
+h1,
+h2,
+h3,
+h4,
+strong,
+b,
+.nav-tab,
+.btn-primary,
+.btn-secondary,
+.tool-btn {
+  font-weight: 700 !important;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+::selection {
+  color: #ffffff;
+  background: rgba(39, 168, 255, 0.82);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,170 @@
+---
+import { COMMENT_CONFIG } from "../data/site";
+
+export interface Props {
+  issueTerm?: string;
+  heading?: string;
+  hint?: string;
+}
+
+const {
+  issueTerm = "pathname",
+  heading = "MomoTalk · 沙勒安全通讯板",
+  hint = "受沙勒安全闸门保护：支持数字通行证防伪签名、WAF 注入过滤与敏感词防刷拦截。",
+} = Astro.props;
+
+const avatars = [
+  { id: "arona", icon: "💠", bg: "#dff3ff", label: "阿罗娜蓝" },
+  { id: "plana", icon: "🌸", bg: "#ffe6f1", label: "普拉娜粉" },
+  { id: "seia", icon: "✨", bg: "#fff4d6", label: "圣娅暖金" },
+  { id: "millennium", icon: "⚡", bg: "#e0f8f6", label: "千禧科技青" },
+  { id: "trinity", icon: "🕊️", bg: "#eef2ff", label: "三一羽翼" },
+  { id: "gehenna", icon: "🐾", bg: "#f3e8ff", label: "格黑娜紫" },
+];
+
+const moods = ["💙 喜欢", "✨ 学到了", "🤔 探讨", "🎉 路过打卡"];
+const kaomojis = ["(≧▽≦)", "(｡•̀ᴗ-)✧", ">w<", "QwQ", "(つ✧ω✧)つ"];
+---
+<section
+  class="momotalk-box"
+  aria-label="MomoTalk 自研安全评论区"
+  data-momotalk-root
+  data-thread-key={issueTerm}
+  data-supabase-url={COMMENT_CONFIG.supabaseUrl}
+  data-supabase-key={COMMENT_CONFIG.supabaseAnonKey}
+  data-supabase-table={COMMENT_CONFIG.tableName}
+>
+  <header class="momotalk-topbar">
+    <div class="momotalk-brand">
+      <span class="momotalk-logo" aria-hidden="true">🛡️</span>
+      <div class="momotalk-brand-text">
+        <strong>{heading}</strong>
+        <small>{hint}</small>
+      </div>
+    </div>
+
+    <div class="momotalk-status-row">
+      <span class="momotalk-count-pill" data-mm-count>0 条通讯</span>
+      <span class="momotalk-mode-pill" data-mm-gate-badge>🛡️ 安全闸门开启</span>
+    </div>
+  </header>
+
+  <div class="momotalk-body">
+    <!-- Guest Security Gate Prompt (shown when policy requires Visitor Pass and user is Guest) -->
+    <div
+      data-mm-guest-gate
+      hidden
+      style="padding:14px 16px;border:1.5px dashed rgba(39,168,255,0.65);border-radius:14px;background:rgba(235,247,255,0.86);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"
+    >
+      <div style="font-size:0.88rem;color:var(--ink);">
+        <strong>🛡️ 留言安全闸门已启用「通行证签名准入」</strong>
+        <span style="display:block;color:var(--muted);font-size:0.8rem;">
+          免密码一键签发本地 ECDSA 数字通行证，即可获得专属防伪徽章并开启发言权限！
+        </span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" type="button" data-open-auth-modal="visitor" style="min-height:34px;font-size:0.84rem;">
+          💠 一键领取访客通行证
+        </button>
+        <a class="btn-secondary" href="/security/" data-owner-only style="min-height:34px;font-size:0.82rem;">
+          配置闸门
+        </a>
+      </div>
+    </div>
+
+    <form class="momotalk-composer" data-mm-form>
+      <!-- Invisible Bot Honeypot Trap -->
+      <input
+        type="text"
+        name="website_url_hp"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        style="position:absolute;left:-9999px;opacity:0;width:0;height:0;pointer-events:none;"
+        data-mm-honeypot
+      />
+
+      <div class="momotalk-reply-banner" data-mm-reply-banner hidden>
+        <span data-mm-reply-text>正在回复...</span>
+        <button class="momotalk-reply-cancel" type="button" data-mm-reply-cancel>取消回复</button>
+      </div>
+
+      <div class="momotalk-fields-row">
+        <input
+          class="momotalk-input"
+          type="text"
+          name="nickname"
+          maxlength="24"
+          placeholder="你的昵称 *"
+          required
+          data-mm-nickname
+        />
+        <input
+          class="momotalk-input"
+          type="text"
+          name="qq"
+          maxlength="20"
+          placeholder="QQ 号（选填，自动同步 QQ 头像）"
+          data-mm-qq
+        />
+      </div>
+
+      <div class="momotalk-picker-row">
+        <div class="momotalk-avatars" role="radiogroup" aria-label="选择头像">
+          <span class="picker-caption">光环头像：</span>
+          {avatars.map((av, idx) => (
+            <button
+              type="button"
+              class={`avatar-choice ${idx === 0 ? "is-selected" : ""}`}
+              style={`background:${av.bg};`}
+              data-mm-avatar={av.id}
+              data-mm-icon={av.icon}
+              data-mm-bg={av.bg}
+              title={av.label}
+            >
+              {av.icon}
+            </button>
+          ))}
+        </div>
+
+        <div class="momotalk-moods" aria-label="选择心情标签">
+          <span class="picker-caption">状态：</span>
+          {moods.map((m, idx) => (
+            <button
+              type="button"
+              class={`mood-choice ${idx === 0 ? "is-selected" : ""}`}
+              data-mm-mood={m}
+            >
+              {m}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <textarea
+        class="momotalk-textarea"
+        name="content"
+        maxlength="1000"
+        placeholder="输入想交流的想法或打卡留言（已接入 WAF 注入拦截与防刷保护，支持 `行内代码`）..."
+        required
+        data-mm-content
+      ></textarea>
+
+      <div class="momotalk-submit-row">
+        <div class="momotalk-kaomoji" aria-label="快捷颜文字">
+          {kaomojis.map((km) => (
+            <button type="button" class="kaomoji-btn" data-mm-kaomoji={km}>
+              {km}
+            </button>
+          ))}
+        </div>
+
+        <button class="momotalk-send-btn" type="submit" data-mm-submit>
+          <span>🛡️ 安全发送 MomoTalk</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="momotalk-list" data-mm-list aria-live="polite"></div>
+  </div>
+</section>

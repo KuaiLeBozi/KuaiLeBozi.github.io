@@ -1,0 +1,177 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="全站安全与权限管理台"
+  description="沙勒全站安全策略、账号权限、留言安全闸门配置、待审队列与安全审计日志管理中心。"
+>
+  <!-- 403 Gate for Non-Owner -->
+  <section class="glass-card access-gate-card" data-non-owner-only>
+    <div class="access-gate-icon">🛡️</div>
+    <span class="eyebrow">SCHALE SECURITY CENTER · 403 RESTRICTED</span>
+    <h1 style="margin:0;font-size:1.5rem;color:var(--ink-strong);">
+      全站安全管理台仅限站长访问
+    </h1>
+    <p style="margin:0;color:var(--muted);font-size:0.92rem;max-width:52ch;">
+      此处包含留言安全闸门策略、敏感词防火墙、封禁名单及安全审计日志，请先通过站长身份认证解锁。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">
+      <button class="btn-primary" type="button" data-open-auth-modal="owner">
+        👑 站长身份认证解锁
+      </button>
+      <a class="btn-secondary" href="/">返回首页</a>
+    </div>
+  </section>
+
+  <!-- Owner Security Console -->
+  <div style="display:grid;gap:16px;" data-security-console-root data-owner-only>
+    <section class="glass-card">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+        <div>
+          <span class="eyebrow">SCHALE SECURITY OPERATIONS CENTER</span>
+          <h1 style="margin:6px 0 3px;font-size:clamp(1.45rem,2.6vw,1.95rem);color:var(--ink-strong);">
+            🛡️ 全站安全与留言闸门控制台
+          </h1>
+          <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+            统一管控全站 RBAC 会话策略、CSP 防护状态、MomoTalk 六层留言安全闸门、敏感词防火墙与审计日志。
+          </p>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn-primary" href="/studio/">✎ 前往写博客</a>
+          <button class="btn-danger" id="secLockSessionBtn" type="button">
+            🔒 立即锁定站长会话
+          </button>
+        </div>
+      </div>
+
+      <div class="sec-kpi-row">
+        <div class="sec-kpi-card">
+          <small>当前认证身份</small>
+          <strong id="secKpiIdentity" style="color:#b45309;">👑 KuaileBozi</strong>
+        </div>
+        <div class="sec-kpi-card">
+          <small>留言安全闸门模式</small>
+          <strong id="secKpiGateMode" style="color:var(--blue-700);">通行证准入</strong>
+        </div>
+        <div class="sec-kpi-card">
+          <small>待审核隔离留言</small>
+          <strong id="secKpiPendingCount">0 条</strong>
+        </div>
+        <div class="sec-kpi-card">
+          <small>累计安全拦截事件</small>
+          <strong id="secKpiBlockedCount" style="color:#dc2626;">0 次</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="sec-grid">
+      <!-- Policy & Comment Security Gate Config -->
+      <section class="glass-card" style="display:grid;gap:12px;">
+        <div>
+          <span class="panel-label">COMMENT SECURITY GATE · 留言安全闸门</span>
+          <h2 style="margin:4px 0 0;font-size:1.18rem;color:var(--ink-strong);">
+            准入权限、防刷频控与内容防火墙
+          </h2>
+        </div>
+
+        <div class="studio-field">
+          <label for="secCommentAccess">留言准入权限级别</label>
+          <select id="secCommentAccess" class="studio-input">
+            <option value="pass_required">🛡️ 需签发/登录数字通行证方可留言（默认推荐）</option>
+            <option value="open_guarded">🌐 开放访客留言（仍启用 WAF 注入与敏感词拦截）</option>
+            <option value="lockdown">🔒 全站禁言维护模式（仅站长本人可发）</option>
+          </select>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;color:var(--ink);cursor:pointer;">
+          <input id="secRequireApproval" type="checkbox" />
+          <span><strong>开启「先审后发」隔离闸门</strong>（访客新留言需经站长批准后才对外公开）</span>
+        </label>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+          <div class="studio-field">
+            <label for="secCooldown">发言冷却 (秒)</label>
+            <input id="secCooldown" class="studio-input" type="number" min="0" max="300" value="15" />
+          </div>
+          <div class="studio-field">
+            <label for="secMaxLinks">外链上限 (条)</label>
+            <input id="secMaxLinks" class="studio-input" type="number" min="0" max="5" value="1" />
+          </div>
+          <div class="studio-field">
+            <label for="secIdleLock">自动锁屏 (分)</label>
+            <input id="secIdleLock" class="studio-input" type="number" min="5" max="240" value="30" />
+          </div>
+        </div>
+
+        <div class="studio-field">
+          <label for="secBlockedWords">WAF 敏感词 / 垃圾广告拦截词库（用逗号分隔）</label>
+          <textarea
+            id="secBlockedWords"
+            class="momotalk-textarea"
+            style="min-height:74px;font-size:0.84rem;"
+          ></textarea>
+        </div>
+
+        <button class="btn-primary" id="secSavePolicyBtn" type="button">
+          💾 保存并立即应用全站安全策略
+        </button>
+      </section>
+
+      <!-- Moderation Queue & Ban List -->
+      <section class="glass-card" style="display:grid;gap:14px;align-content:start;">
+        <div>
+          <span class="panel-label">QUARANTINE &amp; BAN LIST · 隔离区与黑名单</span>
+          <h2 style="margin:4px 0 0;font-size:1.18rem;color:var(--ink-strong);">
+            待审核留言与通行证封禁管理
+          </h2>
+        </div>
+
+        <div style="display:grid;gap:8px;">
+          <strong style="font-size:0.86rem;color:var(--blue-900);">⏳ 待审核 / 已隐藏留言队列：</strong>
+          <div id="secQuarantineList" style="display:grid;gap:8px;"></div>
+        </div>
+
+        <div style="display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line-soft);">
+          <strong style="font-size:0.86rem;color:var(--blue-900);">🚫 已封禁通行证指纹黑名单：</strong>
+          <div style="display:flex;gap:8px;">
+            <input
+              id="secBanInput"
+              class="studio-input"
+              type="text"
+              placeholder="输入要封禁的通行证指纹（如 #8A3F1B）"
+              style="height:34px;font-size:0.84rem;"
+            />
+            <button class="btn-danger" id="secAddBanBtn" type="button" style="white-space:nowrap;">
+              添加封禁
+            </button>
+          </div>
+          <div id="secBannedChips" class="tag-row"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Real-Time Security Audit Log -->
+    <section class="glass-card" style="display:grid;gap:12px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <span class="panel-label">SECURITY AUDIT TRAIL · 审计日志</span>
+          <h2 style="margin:4px 0 0;font-size:1.18rem;color:var(--ink-strong);">
+            全站认证、权限操作与攻击拦截记录
+          </h2>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" id="secExportAuditBtn" type="button" style="min-height:32px;font-size:0.8rem;">
+            ⬇ 导出审计 JSON
+          </button>
+          <button class="studio-tool-btn" id="secClearAuditBtn" type="button">
+            清空日志
+          </button>
+        </div>
+      </div>
+
+      <div class="audit-table-wrap" id="secAuditList"></div>
+    </section>
+  </div>
+</BaseLayout>

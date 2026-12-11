@@ -1,0 +1,370 @@
+/* Blue Archive MomoTalk Custom Comment System */
+.momotalk-box {
+  margin-top: 26px;
+  border: 1.5px solid rgba(255, 143, 184, 0.52);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 14px 34px rgba(18, 72, 138, 0.12);
+}
+
+.momotalk-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff7aa8 0%, #ff94b8 55%, #58b8ff 100%);
+}
+
+.momotalk-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.momotalk-logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #ff6398;
+  font-size: 0.95rem;
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgba(180, 42, 92, 0.22);
+}
+
+.momotalk-brand-text strong {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.15;
+}
+
+.momotalk-brand-text small {
+  display: block;
+  font-size: 0.74rem;
+  opacity: 0.94;
+}
+
+.momotalk-status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.momotalk-count-pill,
+.momotalk-mode-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.momotalk-body {
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 18px;
+}
+
+/* Composer Form */
+.momotalk-composer {
+  display: grid;
+  gap: 12px;
+  padding: 15px 16px;
+  border: 1px solid rgba(89, 190, 255, 0.38);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(243, 250, 255, 0.9), rgba(255, 246, 250, 0.72));
+}
+
+.momotalk-reply-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  color: var(--blue-900);
+  font-size: 0.82rem;
+  background: rgba(220, 242, 255, 0.85);
+}
+
+.momotalk-reply-banner[hidden] {
+  display: none;
+}
+
+.momotalk-reply-cancel {
+  border: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--blue-800);
+  font-size: 0.76rem;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.momotalk-fields-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.momotalk-input,
+.momotalk-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-strong);
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.94);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.momotalk-input:focus,
+.momotalk-textarea:focus {
+  border-color: #ff7aa8;
+  box-shadow: 0 0 0 3px rgba(255, 122, 168, 0.16);
+}
+
+.momotalk-textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.momotalk-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.momotalk-avatars,
+.momotalk-moods,
+.momotalk-kaomoji {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.picker-caption {
+  color: var(--muted);
+  font-size: 0.76rem;
+  margin-right: 2px;
+}
+
+.avatar-choice {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  font-size: 0.95rem;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.avatar-choice.is-selected {
+  border-color: #ff6b9d;
+  transform: scale(1.1);
+  box-shadow: 0 3px 10px rgba(255, 107, 157, 0.28);
+}
+
+.mood-choice,
+.kaomoji-btn {
+  padding: 3px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.76rem;
+  background: rgba(255, 255, 255, 0.88);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.mood-choice.is-selected,
+.mood-choice:hover,
+.kaomoji-btn:hover {
+  border-color: #ff7aa8;
+  color: #b8295c;
+  background: #ffe9f1;
+}
+
+.momotalk-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.momotalk-send-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  background: linear-gradient(135deg, #ff6f9f, #27a8ff);
+  box-shadow: 0 8px 18px rgba(255, 111, 159, 0.26);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.momotalk-send-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 24px rgba(39, 168, 255, 0.30);
+}
+
+/* Message Thread List */
+.momotalk-list {
+  display: grid;
+  gap: 12px;
+}
+
+.momotalk-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.momotalk-avatar-bubble {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(18, 72, 138, 0.14);
+  font-size: 1.15rem;
+  overflow: hidden;
+  background: #e6f5ff;
+}
+
+.momotalk-avatar-bubble img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.momotalk-card {
+  padding: 12px 15px;
+  border: 1px solid rgba(112, 198, 255, 0.36);
+  border-radius: 4px var(--radius-md) var(--radius-md) var(--radius-md);
+  background: rgba(248, 252, 255, 0.92);
+  display: grid;
+  gap: 6px;
+}
+
+.momotalk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.momotalk-author-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.momotalk-author {
+  color: var(--ink-strong);
+  font-size: 0.92rem;
+}
+
+.momotalk-sensei-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 0.68rem;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+}
+
+.momotalk-mood-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: #b8295c;
+  font-size: 0.72rem;
+  background: #ffeaf2;
+}
+
+.momotalk-time {
+  color: var(--muted-soft);
+  font-size: 0.75rem;
+}
+
+.momotalk-text {
+  margin: 0;
+  color: var(--ink-body);
+  font-size: 0.93rem;
+  line-height: 1.68;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.momotalk-text code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--blue-900);
+  background: rgba(225, 243, 255, 0.9);
+}
+
+.momotalk-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.momotalk-act-btn {
+  border: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.76rem;
+  background: transparent;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.momotalk-act-btn:hover,
+.momotalk-act-btn.is-liked {
+  color: #e03e76;
+  background: #ffe9f1;
+}
+
+.momotalk-children {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(255, 143, 184, 0.45);
+  display: grid;
+  gap: 8px;
+}
+
+.momotalk-cloud-tip {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.momotalk-cloud-tip summary {
+  cursor: pointer;
+  color: var(--blue-700);
+}
+
+@media (max-width: 640px) {
+  .momotalk-fields-row {
+    grid-template-columns: 1fr;
+  }
+}

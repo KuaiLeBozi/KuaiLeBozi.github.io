@@ -1,0 +1,366 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { BLOG_FONTS, SITE_META } from "../data/site";
+import { formatDate } from "../utils/posts";
+
+const allPosts = await getCollection("posts");
+const serializedPosts = allPosts
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .map((post) => ({
+    slug: post.id,
+    title: post.data.title,
+    summary: post.data.summary,
+    pubDate: formatDate(post.data.pubDate),
+    category: post.data.category,
+    tags: post.data.tags,
+    cover: post.data.cover || "",
+    font: post.data.font || "round",
+    featured: post.data.featured,
+    draft: post.data.draft,
+    body: post.body || "",
+  }));
+---
+<BaseLayout
+  title="写博客 · 多字体富文本工作台"
+  description="受沙勒站长权限保护的多字体、多图画廊富文本博客创作工作台。"
+>
+  <!-- 403 Access Gate shown to non-Owner visitors -->
+  <section class="glass-card access-gate-card" data-non-owner-only>
+    <div class="access-gate-icon">🔒</div>
+    <span class="eyebrow">SCHALE ACCESS GATE · 403 PERMISSION REQUIRED</span>
+    <h1 style="margin:0;font-size:1.5rem;color:var(--ink-strong);">
+      沙勒写作终端仅限站长访问
+    </h1>
+    <p style="margin:0;color:var(--muted);font-size:0.92rem;max-width:52ch;">
+      为保护博客内容安全，新建、编辑与发布文章功能受站长管理员（<code>KuaileBozi</code>）权限保护。请先验证站长身份或解锁本地加密保险箱。
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;">
+      <button class="btn-primary" type="button" data-open-auth-modal="owner">
+        👑 站长管理员认证解锁
+      </button>
+      <a class="btn-secondary" href="/">返回博客首页</a>
+    </div>
+  </section>
+
+  <section
+    class="glass-card studio-wrap"
+    data-studio-root
+    data-owner-only
+    data-gh-owner={SITE_META.githubOwner}
+    data-gh-repo={SITE_META.githubRepo}
+    data-gh-branch={SITE_META.githubBranch}
+  >
+    <div class="studio-top-head">
+      <div>
+        <span class="eyebrow">KUAILEBOZI BLOG STUDIO · 富文本创作台</span>
+        <h1 style="margin:6px 0 3px;font-size:clamp(1.45rem,2.6vw,1.95rem);color:var(--ink-strong);">
+          写一篇新博客 ✨
+        </h1>
+        <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+          支持<strong>整篇或选中局部文字切换 7 种字体</strong>、<strong>截图直接 <code>Ctrl + V</code> 粘贴 / 拖拽多图生成画廊</strong>、多彩文字与荧光笔；点击「✨ 立即发布」即可秒级上屏！
+        </p>
+      </div>
+
+      <a id="studioViewPublishedLink" class="btn-pink" href="/posts/" hidden>
+        查看刚发布的文章 →
+      </a>
+    </div>
+
+    <!-- Post Management Bar -->
+    <div class="studio-post-bar">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <button id="studioNewPostBtn" class="btn-primary" type="button" style="min-height:36px;">
+          + 新建文章
+        </button>
+        <select id="studioPostSelect" class="studio-select" aria-label="选择已有文章编辑">
+          <option value="">— 选择已有文章加载编辑 —</option>
+        </select>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <button id="studioExportMdBtn" class="btn-secondary" type="button" style="min-height:36px;">
+          ⬇ 导出 .md
+        </button>
+        <button id="studioDeletePostBtn" class="btn-danger" type="button" hidden>
+          🗑 删除文章
+        </button>
+      </div>
+    </div>
+
+    <!-- Article Metadata & Global Theme Font -->
+    <div class="studio-meta-grid">
+      <div class="studio-field studio-field-2">
+        <label for="studioTitle">文章标题 *</label>
+        <input
+          id="studioTitle"
+          class="studio-input"
+          type="text"
+          placeholder="给这篇好玩的技术文章起个标题吧～"
+        />
+      </div>
+
+      <div class="studio-field">
+        <label for="studioPostFont">整篇默认主字体（正文内仍可局部混排其他字体）</label>
+        <select id="studioPostFont" class="studio-input">
+          {BLOG_FONTS.map((f) => (
+            <option value={f.id}>{f.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="studio-field">
+        <label for="studioCategory">分类专栏</label>
+        <input
+          id="studioCategory"
+          class="studio-input"
+          type="text"
+          list="studioCategoryList"
+          value="技术乐趣"
+        />
+        <datalist id="studioCategoryList">
+          <option value="技术乐趣"></option>
+          <option value="系统折腾"></option>
+          <option value="前端整活"></option>
+          <option value="游戏与基沃托斯"></option>
+          <option value="随笔杂谈"></option>
+        </datalist>
+      </div>
+
+      <div class="studio-field studio-field-2">
+        <label for="studioSummary">一句话摘要（显示在文章卡片列表）*</label>
+        <input
+          id="studioSummary"
+          class="studio-input"
+          type="text"
+          placeholder="一句话介绍这篇文章好玩的地方..."
+        />
+      </div>
+
+      <div class="studio-field">
+        <label for="studioTags">话题标签（逗号分隔）</label>
+        <input
+          id="studioTags"
+          class="studio-input"
+          type="text"
+          placeholder="fun, linux, blue-archive"
+        />
+      </div>
+
+      <div class="studio-field">
+        <label for="studioSlug">文章固定链接别名 (Slug)</label>
+        <input id="studioSlug" class="studio-input" type="text" placeholder="my-cool-post" />
+      </div>
+
+      <div class="studio-field studio-field-2">
+        <label for="studioCover">文章封面头图（可填链接，或点击右侧直接上传本地图片）</label>
+        <div class="studio-cover-row">
+          <input
+            id="studioCover"
+            class="studio-input"
+            type="text"
+            placeholder="选填，例如 /media/kuailebozi-icon-512.png 或上传本地图"
+          />
+          <label class="btn-secondary" style="min-height:38px;white-space:nowrap;cursor:pointer;">
+            <span>🖼 传封面</span>
+            <input id="studioCoverFile" type="file" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="studio-field">
+        <label for="studioDate">发布日期</label>
+        <input id="studioDate" class="studio-input" type="date" />
+      </div>
+
+      <div class="studio-field" style="display:flex;align-items:end;gap:14px;padding-bottom:8px;">
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.84rem;color:var(--ink);cursor:pointer;">
+          <input id="studioFeatured" type="checkbox" />
+          <span>⭐ 精选置顶</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.84rem;color:var(--ink);cursor:pointer;">
+          <input id="studioDraft" type="checkbox" />
+          <span>📝 草稿</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Rich Multi-Font, Color, Image & Block Ribbon Toolbar -->
+    <div class="studio-ribbon" role="toolbar" aria-label="富文本多字体排版工具栏">
+      <!-- Row 1: Partial Font Mixing, Font Size, Text Colors, Highlighter & Alignment -->
+      <div class="studio-ribbon-row">
+        <select
+          id="studioInlineFontSelect"
+          class="studio-tool-select"
+          aria-label="将选中文字设为指定字体"
+          title="选中任意文字，单独切换为该字体！"
+        >
+          <option value="">🔤 选中文字换字体...</option>
+          {BLOG_FONTS.map((f) => (
+            <option value={f.cssClass}>{f.label}</option>
+          ))}
+        </select>
+
+        <select id="studioInlineSizeSelect" class="studio-tool-select" aria-label="字号大小">
+          <option value="">📏 字号...</option>
+          <option value="bs-sm">小号注解 (0.86x)</option>
+          <option value="bs-lg">大号强调 (1.22x)</option>
+          <option value="bs-xl">特大金句 (1.52x)</option>
+        </select>
+
+        <span class="ribbon-divider"></span>
+
+        <button type="button" class="studio-tool-btn" data-wrap="**" title="粗体 (Ctrl+B)"><b>B</b></button>
+        <button type="button" class="studio-tool-btn" data-wrap="*" title="斜体 (Ctrl+I)"><i>I</i></button>
+        <button type="button" class="studio-tool-btn" data-tag="u" title="下划线 (Ctrl+U)"><u>U</u></button>
+        <button type="button" class="studio-tool-btn" data-wrap="~~" title="删除线"><s>S</s></button>
+        <button type="button" class="studio-tool-btn" data-wrap="`" title="行内代码">`Code`</button>
+
+        <span class="ribbon-divider"></span>
+
+        <!-- Text Colors -->
+        <span style="font-size:0.74rem;color:var(--muted);">字色:</span>
+        <button type="button" class="swatch-btn" style="background:#1279dc;" data-color="bc-blue" title="沙勒蓝"></button>
+        <button type="button" class="swatch-btn" style="background:#e03e76;" data-color="bc-pink" title="阿罗娜粉"></button>
+        <button type="button" class="swatch-btn" style="background:#7c3aed;" data-color="bc-purple" title="彩光紫"></button>
+        <button type="button" class="swatch-btn" style="background:#0d9488;" data-color="bc-teal" title="千禧青"></button>
+        <button type="button" class="swatch-btn" style="background:#c27803;" data-color="bc-amber" title="暖琥珀"></button>
+
+        <span class="ribbon-divider"></span>
+
+        <!-- Highlighters -->
+        <button type="button" class="hl-swatch-btn" style="background:#ffe680;color:#3b2a00;" data-hl="bh-yellow" title="暖黄荧光笔">荧光黄</button>
+        <button type="button" class="hl-swatch-btn" style="background:#ffd1e3;color:#6b1033;" data-hl="bh-pink" title="樱粉荧光笔">荧光粉</button>
+        <button type="button" class="hl-swatch-btn" style="background:#bfeaff;color:#082b64;" data-hl="bh-blue" title="沙勒蓝荧光笔">荧光蓝</button>
+        <button type="button" class="hl-swatch-btn" style="background:#bff7d8;color:#0b4a28;" data-hl="bh-green" title="薄荷绿荧光笔">荧光绿</button>
+
+        <span class="ribbon-divider"></span>
+
+        <button type="button" class="studio-tool-btn" data-align="center" title="居中段落">居中</button>
+        <button type="button" class="studio-tool-btn" data-align="right" title="右对齐落款">居右</button>
+      </div>
+
+      <!-- Row 2: Structural Blocks, Images/Galleries, Callouts, Code, Math, Mermaid & View Switcher -->
+      <div class="studio-ribbon-row" style="justify-content:space-between;">
+        <div class="studio-ribbon-row">
+          <button type="button" class="studio-tool-btn" data-insert="h2">H2 章节</button>
+          <button type="button" class="studio-tool-btn" data-insert="h3">H3 小节</button>
+          <button type="button" class="studio-tool-btn" id="studioToggleImgDrawerBtn">
+            🖼 插图 / 多图画廊
+          </button>
+          <button type="button" class="studio-tool-btn" data-insert="callout-blue">💠 蓝提示框</button>
+          <button type="button" class="studio-tool-btn" data-insert="callout-pink">🌸 粉贴士框</button>
+          <button type="button" class="studio-tool-btn" data-insert="spoiler">🎁 折叠彩蛋</button>
+          <button type="button" class="studio-tool-btn" data-insert="checklist">☑ 待办</button>
+          <button type="button" class="studio-tool-btn" data-insert="codeblock">💻 代码块</button>
+          <button type="button" class="studio-tool-btn" data-insert="math">∑ 公式</button>
+          <button type="button" class="studio-tool-btn" data-insert="mermaid">🔀 流程图</button>
+          <button type="button" class="studio-tool-btn" data-insert="table">📊 表格</button>
+          <button type="button" class="studio-tool-btn" data-insert="hr">― 分割线</button>
+        </div>
+
+        <div class="studio-ribbon-row">
+          <button type="button" class="studio-tool-btn is-active" data-studio-view="split">分屏</button>
+          <button type="button" class="studio-tool-btn" data-studio-view="edit">纯写</button>
+          <button type="button" class="studio-tool-btn" data-studio-view="preview">预览</button>
+        </div>
+      </div>
+
+      <!-- Expandable Image & Multi-Image Gallery Drawer -->
+      <div class="studio-img-drawer" id="studioImgDrawer" hidden>
+        <span style="font-size:0.8rem;color:var(--blue-900);">插图宽度：</span>
+        <select id="studioImgWidth" class="studio-tool-select">
+          <option value="w-75">75% 适中卡片（推荐）</option>
+          <option value="w-50">50% 精致小图</option>
+          <option value="w-100">100% 满宽大图</option>
+        </select>
+        <input
+          id="studioImgCaption"
+          class="studio-input"
+          type="text"
+          style="height:30px;flex:1 1 180px;font-size:0.82rem;"
+          placeholder="可选图注说明（选 2 张以上图片将自动排成并排画廊！）"
+        />
+        <label class="btn-primary" style="min-height:30px;padding:4px 12px;font-size:0.8rem;cursor:pointer;">
+          <span>📂 选择 1 张或多张本地图片</span>
+          <input id="studioImageInput" type="file" accept="image/*" multiple hidden />
+        </label>
+        <button type="button" class="studio-tool-btn" id="studioInsertUrlImgBtn">🔗 插入外链图</button>
+      </div>
+    </div>
+
+    <!-- Split Editor & Live Multi-Font Preview -->
+    <div class="studio-panes" id="studioPanes" data-view="split">
+      <div class="studio-editor-pane" id="studioEditorPane">
+        <textarea
+          id="studioBody"
+          class="studio-editor-textarea"
+          placeholder="在这里尽情创作！支持直接 Ctrl+V 粘贴截图、把多张图片拖进输入框，或者选中任意文字在上方切换不同字体与荧光笔..."
+          aria-label="博客富文本与 Markdown 编辑器"
+        ></textarea>
+      </div>
+
+      <div class="studio-preview-pane" id="studioPreviewPane">
+        <div class="studio-stats-bar" style="margin-bottom:8px;">
+          <span class="panel-label">LIVE PREVIEW · 多字体实时预览</span>
+          <span id="studioWordStats">0 字 · 约 1 分钟阅读</span>
+        </div>
+        <img id="studioPreviewCover" class="article-cover-banner" alt="封面预览" hidden />
+        <h2 id="studioPreviewTitle" style="margin:4px 0 14px;color:var(--ink-strong);font-size:1.52rem;"></h2>
+        <div id="studioPreviewContent" class="prose-content"></div>
+      </div>
+    </div>
+
+    <!-- Optional GitHub Cloud Sync Drawer -->
+    <details class="studio-gh-drawer" id="studioGhDrawer">
+      <summary>
+        <span>☁️ GitHub 云端永久同步设置（可选：配置 Token 后发布将同时推送至 GitHub 仓库上线）</span>
+        <span id="studioAuthBadge" class="studio-auth-badge">当前模式：本机浏览器秒级发布</span>
+      </summary>
+      <div class="studio-auth-inputs">
+        <input
+          id="studioTokenInput"
+          class="studio-token-input"
+          type="password"
+          placeholder="粘贴你的 GitHub Token（需 KuaiLeBozi.github.io 仓库 Contents 读写权限）"
+          autocomplete="off"
+        />
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--muted);">
+          <input id="studioRememberToken" type="checkbox" checked />
+          <span>记住 Token</span>
+        </label>
+        <button id="studioConnectBtn" class="btn-secondary" type="button" style="min-height:34px;">
+          验证并连接 GitHub
+        </button>
+        <button id="studioSyncRemoteBtn" class="studio-tool-btn" type="button">
+          ↻ 同步云端目录
+        </button>
+        <button id="studioLogoutBtn" class="studio-tool-btn" type="button" hidden>
+          断开
+        </button>
+      </div>
+    </details>
+
+    <!-- Publish Footer Bar -->
+    <div class="studio-footer-bar">
+      <span id="studioStatusMsg" class="studio-status-msg">
+        就绪：草稿实时自动保存，支持 Ctrl+V 直接粘贴截图。
+      </span>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <button id="studioClearDraftBtn" class="btn-secondary" type="button">
+          清空重置
+        </button>
+        <button id="studioPublishBtn" class="btn-primary" type="button" style="padding:9px 24px;font-size:0.95rem;">
+          ✨ 立即发布博客
+        </button>
+      </div>
+    </div>
+
+    <script
+      id="studioSeedPosts"
+      type="application/json"
+      set:html={JSON.stringify(serializedPosts)}
+    ></script>
+  </section>
+</BaseLayout>

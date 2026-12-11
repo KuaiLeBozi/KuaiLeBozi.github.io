@@ -1,0 +1,176 @@
+---
+const avatars = [
+  { icon: "💠", bg: "#dff3ff", label: "阿罗娜蓝" },
+  { icon: "🌸", bg: "#ffe6f1", label: "普拉娜粉" },
+  { icon: "✨", bg: "#fff4d6", label: "圣娅暖金" },
+  { icon: "⚡", bg: "#e0f8f6", label: "千禧科技青" },
+  { icon: "🕊️", bg: "#eef2ff", label: "三一羽翼" },
+  { icon: "🐾", bg: "#f3e8ff", label: "格黑娜紫" },
+];
+---
+<div class="auth-modal-backdrop" id="authModalBackdrop" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="auth-modal-card">
+    <header class="auth-modal-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.15rem;">🛡️</span>
+        <div>
+          <strong id="authModalTitle" style="display:block;font-size:0.98rem;">沙勒身份认证与权限中心</strong>
+          <small style="font-size:0.74rem;opacity:0.92;">Schale Access Control &amp; Digital Pass</small>
+        </div>
+      </div>
+      <button class="auth-modal-close" id="authModalCloseBtn" type="button" aria-label="关闭登录窗口">✕</button>
+    </header>
+
+    <div class="auth-modal-body">
+      <!-- Active Session Status Box (shown when logged in) -->
+      <div class="auth-session-banner" id="authActiveSessionBox" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="authSessionIcon" style="font-size:1.5rem;">💠</span>
+            <div>
+              <strong id="authSessionName" style="display:block;color:var(--ink-strong);">已登录</strong>
+              <small id="authSessionMeta" style="color:var(--muted);font-size:0.78rem;"></small>
+            </div>
+          </div>
+          <button class="btn-danger" id="authLogoutBtn" type="button" style="min-height:32px;padding:4px 12px;">
+            退出 / 锁定
+          </button>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" data-owner-only>
+          <a class="btn-primary" href="/studio/" id="authGoStudioLink" style="flex:1;min-height:34px;font-size:0.84rem;">
+            ✎ 进入发博工作台
+          </a>
+          <a class="btn-secondary" href="/security/" id="authGoSecurityLink" style="flex:1;min-height:34px;font-size:0.84rem;">
+            🛡️ 全站安全管理台
+          </a>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab-btn is-active" type="button" data-auth-tab="visitor">
+          💠 访客数字通行证
+        </button>
+        <button class="auth-tab-btn" type="button" data-auth-tab="owner">
+          👑 站长管理员登录
+        </button>
+      </div>
+
+      <!-- Pane 1: Visitor ECDSA Digital Pass -->
+      <form class="auth-pane" id="authVisitorPane">
+        <p style="margin:0;color:var(--muted);font-size:0.84rem;line-height:1.58;">
+          无需第三方账号或密码：浏览器将基于 Web Crypto 在本地生成专属 <strong>ECDSA P-256 非对称签名通行证</strong>，为你的留言附加防伪指纹徽章，防止他人冒充或误删。
+        </p>
+
+        <div class="studio-field">
+          <label for="authVisitorNickname">你的访客昵称 *</label>
+          <input
+            id="authVisitorNickname"
+            class="studio-input"
+            type="text"
+            minlength="2"
+            maxlength="24"
+            placeholder="例如：路过的夏莱老师"
+            required
+          />
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:0.8rem;color:var(--muted);">选择光环徽章：</span>
+          {avatars.map((av, idx) => (
+            <button
+              type="button"
+              class={`avatar-choice ${idx === 0 ? "is-selected" : ""}`}
+              style={`background:${av.bg};`}
+              data-auth-avatar-icon={av.icon}
+              data-auth-avatar-bg={av.bg}
+              title={av.label}
+            >
+              {av.icon}
+            </button>
+          ))}
+        </div>
+
+        <button class="btn-primary" type="submit">
+          ✨ 签发 / 登录访客通行证
+        </button>
+      </form>
+
+      <!-- Pane 2: Owner Admin Login (AES-256-GCM Vault + GitHub API + Localhost Dev Unlock) -->
+      <div class="auth-pane" id="authOwnerPane" hidden>
+        <!-- Encrypted Vault Fast Unlock -->
+        <form class="vault-unlock-box" id="authVaultUnlockForm" hidden>
+          <strong style="font-size:0.86rem;color:#92400e;">🔐 检测到本地 AES-256-GCM 加密令牌保险箱</strong>
+          <div style="display:flex;gap:8px;">
+            <input
+              id="authVaultPassInput"
+              class="studio-input"
+              type="password"
+              placeholder="输入你的保险箱口令快速解锁站长权限"
+              style="height:36px;"
+            />
+            <button class="btn-primary" type="submit" style="white-space:nowrap;min-height:36px;">
+              解锁
+            </button>
+          </div>
+          <button
+            id="authClearVaultBtn"
+            type="button"
+            style="justify-self:start;border:0;background:none;color:#b45309;font-size:0.75rem;padding:0;"
+          >
+            忘记口令？清除加密保险箱重新使用 Token 登录
+          </button>
+        </form>
+
+        <form style="display:grid;gap:10px;" id="authGithubOwnerForm">
+          <p style="margin:0;color:var(--muted);font-size:0.83rem;line-height:1.56;">
+            通过 GitHub 官方 API 核验 <code>@KuaiLeBozi</code> 仓库写权限后解锁发博台、留言审核与安全闸门。可选设口令使用 <strong>PBKDF2 (15万次) + AES-256-GCM</strong> 加密保存凭证，绝不明文落盘。
+          </p>
+
+          <div class="studio-field">
+            <label for="authGhTokenInput">GitHub Personal Access Token *</label>
+            <input
+              id="authGhTokenInput"
+              class="studio-input"
+              type="password"
+              placeholder="github_pat_... (需仓库 Contents 读写权限)"
+              autocomplete="off"
+              required
+            />
+          </div>
+
+          <div class="studio-field">
+            <label for="authNewVaultPass">设置本地加密保险箱口令（选填，4 位以上，下次免粘 Token）</label>
+            <input
+              id="authNewVaultPass"
+              class="studio-input"
+              type="password"
+              minlength="4"
+              placeholder="选填：设一个只有你知道的本地解锁密码"
+              autocomplete="new-password"
+            />
+          </div>
+
+          <button class="btn-primary" type="submit" id="authGhSubmitBtn">
+            👑 验证 GitHub 身份并解锁站长权限
+          </button>
+        </form>
+
+        <!-- Localhost-Only Quick Dev Owner Button (strictly hidden on production domain) -->
+        <div id="authLocalhostDevBox" hidden style="padding-top:8px;border-top:1px dashed var(--line-soft);">
+          <button
+            class="btn-secondary"
+            id="authLocalhostOwnerBtn"
+            type="button"
+            style="width:100%;font-size:0.83rem;"
+          >
+            ⚡ [仅限本地 127.0.0.1 调试] 一键激活本地站长管理模式
+          </button>
+        </div>
+      </div>
+
+      <p id="authModalError" style="margin:0;color:#c81e51;font-size:0.82rem;" hidden></p>
+    </div>
+  </div>
+</div>

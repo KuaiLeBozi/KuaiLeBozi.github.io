@@ -1,0 +1,164 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "katex/dist/katex.min.css";
+import "../styles/tokens.css";
+import "../styles/shell.css";
+import "../styles/prose.css";
+import "../styles/momotalk.css";
+import "../styles/studio.css";
+import "../styles/gacha.css";
+import "../styles/security.css";
+import LiveBackground from "../components/LiveBackground.astro";
+import EntryGate from "../components/EntryGate.astro";
+import FixedPlayer from "../components/FixedPlayer.astro";
+import Topbar from "../components/Topbar.astro";
+import AuthModal from "../components/AuthModal.astro";
+import { SITE_META } from "../data/site";
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_META.description } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE_META.brandName}` : SITE_META.siteTitle;
+const canonicalUrl = new URL(Astro.url.pathname, SITE_META.siteUrl).toString();
+
+const cspPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://fontsapi.zeoseven.com",
+  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://fontsapi.zeoseven.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob:",
+  "connect-src 'self' https://api.github.com https://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://fontsapi.zeoseven.com",
+  "frame-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={cspPolicy} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/media/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/media/apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE_META.brandName} RSS Feed`}
+      href="/rss.xml"
+    />
+
+    <!-- Multi-Font Suite for Site UI & Rich Multi-Font Blog Authoring -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Nunito:wght@500;700;800&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/font-smiley-sans@1.0.0/style.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fontsapi.zeoseven.com/3/main/result.css"
+      referrerpolicy="no-referrer"
+    />
+
+    <ClientRouter />
+  </head>
+  <body data-auth-role="guest">
+    <script is:inline>
+      (() => {
+        const path = window.location.pathname;
+        const isHome = path === "/" || path === "/index.html";
+        let entered = false;
+        try {
+          entered = sessionStorage.getItem("kb_entered") === "1";
+          const savedFont = localStorage.getItem("kb_font_mode");
+          if (savedFont === "reading" || savedFont === "cute") {
+            document.body.dataset.fontMode = savedFont;
+          }
+          const rawSession = JSON.parse(
+            sessionStorage.getItem("kb_sec_session_v1") ||
+              localStorage.getItem("kb_sec_session_v1") ||
+              "null"
+          );
+          if (rawSession && rawSession.role && (!rawSession.expiresAt || Date.now() < rawSession.expiresAt)) {
+            const isLocal =
+              window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+            if (rawSession.role !== "owner" || isLocal || sessionStorage.getItem("kb_sec_session_v1")) {
+              document.body.dataset.authRole = rawSession.role;
+            }
+          }
+        } catch (_) {}
+        if (!isHome || entered) {
+          document.body.classList.add("has-entered");
+          if (!entered) {
+            document.body.dataset.deeplinkEntry = "1";
+          }
+        }
+      })();
+    </script>
+
+    <LiveBackground />
+    <EntryGate />
+    <FixedPlayer />
+    <AuthModal />
+
+    <div class="site-frame" id="siteFrame">
+      <Topbar />
+
+      <main class="blog-shell" id="blogShell">
+        <slot />
+
+        <footer class="site-footer">
+          <span>© 2026 KuaileBozi · Protected by Schale Security Gate</span>
+          <span>
+            <a href="/studio/" data-owner-only>✎ 写博客 · </a>
+            <a href="/security/" data-owner-only>🛡️ 安全台 · </a>
+            <button
+              type="button"
+              data-open-auth-modal="owner"
+              data-non-owner-only
+              style="border:0;background:none;color:var(--muted);font-size:0.82rem;padding:0;"
+            >
+              🔐 站长入口
+            </button>
+            <span data-non-owner-only> · </span>
+            <a href="/gacha/">💎 模拟抽卡</a> ·
+            <a href="/rss.xml">RSS</a> ·
+            <a href="https://github.com/KuaiLeBozi" target="_blank" rel="noreferrer">GitHub</a>
+          </span>
+        </footer>
+      </main>
+    </div>
+
+    <noscript>
+      <p style="position:fixed;left:16px;bottom:16px;z-index:50;padding:10px 14px;background:#fff;border-radius:8px;">
+        提示：启用 JavaScript 可体验《蔚蓝档案》动态背景、模拟抽卡与沙勒身份认证功能。
+      </p>
+    </noscript>
+
+    <script>
+      import "../scripts/client-shell";
+    </script>
+  </body>
+</html>

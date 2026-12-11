@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Background</title>
+    <script>
+      (() => {
+        const cacheVersion = new URLSearchParams(window.location.search).get("v") || "2026.12";
+        const style = document.createElement("link");
+        style.rel = "stylesheet";
+        style.href = `./assets/live-background.css?v=${encodeURIComponent(cacheVersion)}`;
+        document.head.appendChild(style);
+      })();
+    </script>
+    <style>
+      .setting-button,
+      .setting,
+      #loading {
+        display: none !important;
+      }
+
+      #badialog.badialog {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      @media (max-width: 700px) {
+        html,
+        body,
+        #app,
+        canvas {
+          min-height: 100vh;
+          min-height: 100dvh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      (() => {
+        const originalXHRSend = XMLHttpRequest.prototype.send;
+        const nativeGetItem = Storage.prototype.getItem;
+        const nativeSetItem = Storage.prototype.setItem;
+        const blockedAudio = /(?:^|\/)Bgm\.wav(?:$|[?#])/i;
+        const srcDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+        const nativePlay = HTMLMediaElement.prototype.play;
+        const nativePause = HTMLMediaElement.prototype.pause;
+        let activeResolution = "2k";
+
+        function resolveRequestedQuality() {
+          try {
+            const param = new URLSearchParams(window.location.search).get("quality");
+            if (param === "8k" || param === "2k") return param;
+            const stored = nativeGetItem.call(window.localStorage, "kb_bg_quality");
+            if (stored === "8k" || stored === "2k") return stored;
+          } catch {
+            // Ignore storage access errors in restricted privacy contexts.
+          }
+          return "2k";
+        }
+
+        function normalizeVoiceSrc(rawValue) {
+          const clean = String(rawValue || "").trim();
+          if (!clean) return "";
+          const fileName = clean.split("/").pop().split("?")[0];
+          if (/^CH0295_MemorialLobby_.*\.wav$/i.test(fileName)) {
+            return `./sound/${fileName}`;
+          }
+          return clean;
+        }
+
+        XMLHttpRequest.prototype.send = function (...args) {
+          this.addEventListener("load", () => {
+            if (!/loadJson\.json(?:$|[?#])/i.test(this.responseURL || "")) return;
+
+            try {
+              const data = JSON.parse(this.responseText);
+              const model = data.SettingModel;
+              const width = window.visualViewport?.width || window.innerWidth;
+              const height = window.visualViewport?.height || window.innerHeight;
+              const isCoarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches || false;
+              const bodyTouch = data.EventInfos?.find((item) => item.BoneName === "Belt_M");
+              const headPat = data.EventInfos?.find((item) => item.BoneName === "Hair_Side_L_Rot");
+              const isMobile = width <= 700 && isCoarsePointer;
+              const isLaptop1080p = !isMobile && width <= 1920 && height <= 1080;
+
+              if (bodyTouch) {
+                bodyTouch.Width = 2800;
+                bodyTouch.Height = 2400;
+                bodyTouch.ClickType = "pointerdown";
+              }
+              if (headPat) {
+                headPat.ClickType = "pointerdown";
+              }
+
+              activeResolution = resolveRequestedQuality();
+              model.version = 9011;
+              model.resolution = activeResolution;
+
+              if (isLaptop1080p) {
+                model.scale = 0.6;
+                model.x = 1000;
+                model.y = 1150;
+              }
+
+              if (isMobile) {
+                const baseWidth = 390;
+                const baseHeight = 844;
+                const fit = Math.max(width / baseWidth, height / baseHeight);
+                const xOffset = (width - baseWidth * fit) / 2;
+                const yOffset = (height - baseHeight * fit) / 2;
+
+                model.scale = Number((0.5 * fit).toFixed(4));
+                model.x = Math.round(100 * fit + xOffset);
+                model.y = Math.round(900 * fit + yOffset);
+              }
+
+              window.parent?.postMessage({
+                source: "kuailebozi-live-branch",
+                branch: isMobile ? "mobile" : isLaptop1080p ? "laptop1080p" : "desktop2k",
+                resolution: activeResolution,
+                width,
+                height,
+                coarse: isCoarsePointer,
+                scale: model.scale,
+                x: model.x,
+                y: model.y,
+              }, window.location.origin);
+
+              model.bgmVolume = 0;
+              model.talkVolume = 0.88;
+              model.panelDisplay = false;
+              model.showTouch = false;
+              model.showTalkDialog = true;
+
+              Object.defineProperty(this, "responseText", { value: JSON.stringify(data) });
+              Object.defineProperty(this, "response", { value: JSON.stringify(data) });
+            } catch {
+              // Keep the packaged background running even if a browser disallows response rewriting.
+            }
+          });
+
+          return originalXHRSend.apply(this, args);
+        };
+
+        Storage.prototype.getItem = function (key) {
+          if (key === "CH0295_home.skel") return null;
+          return nativeGetItem.call(this, key);
+        };
+
+        Storage.prototype.setItem = function (key, value) {
+          if (key === "CH0295_home.skel") return;
+          return nativeSetItem.call(this, key, value);
+        };
+
+        if (srcDescriptor?.set && srcDescriptor?.get) {
+          Object.defineProperty(HTMLMediaElement.prototype, "src", {
+            configurable: true,
+            enumerable: srcDescriptor.enumerable,
+            get() {
+              return srcDescriptor.get.call(this);
+            },
+            set(value) {
+              if (this.id === "bgm" || blockedAudio.test(String(value || ""))) {
+                this.removeAttribute("src");
+                return;
+              }
+              if (this.id === "talk") {
+                const fixed = normalizeVoiceSrc(value);
+                this.__kbVoiceSrc = fixed;
+                if (!window.parent || window.parent === window) {
+                  srcDescriptor.set.call(this, fixed);
+                }
+                return;
+              }
+
+              srcDescriptor.set.call(this, value);
+            },
+          });
+        }
+
+        HTMLMediaElement.prototype.play = function () {
+          if (this.id === "bgm" || blockedAudio.test(this.currentSrc || this.src || "")) {
+            return Promise.resolve();
+          }
+
+          if (this.id === "talk") {
+            const raw = this.__kbVoiceSrc || this.getAttribute("src") || this.src || "";
+            const fileName = String(raw).split("/").pop().split("?")[0];
+            if (fileName && window.parent && window.parent !== window) {
+              // Delegate playback to parent document where real user click activation lives!
+              window.parent.postMessage(
+                {
+                  source: "kuailebozi-live-voice",
+                  url: `/live-bg/sound/${fileName}`,
+                  volume: Number.isFinite(this.volume) ? this.volume : 0.88,
+                },
+                window.location.origin
+              );
+              return Promise.resolve();
+            }
+          }
+
+          return nativePlay.call(this);
+        };
+        HTMLMediaElement.prototype.pause = function () {
+          return nativePause.call(this);
+        };
+
+        function postDialogState() {
+          const dialog = document.getElementById("badialog");
+          if (!dialog) return;
+
+          window.parent?.postMessage({
+            source: "kuailebozi-live-dialog",
+            visible: dialog.classList.contains("opacity-in"),
+            text: dialog.textContent.trim(),
+          }, window.location.origin);
+        }
+
+        function initDialogBridge() {
+          const dialog = document.getElementById("badialog");
+          if (!dialog) {
+            window.setTimeout(initDialogBridge, 100);
+            return;
+          }
+
+          const observer = new MutationObserver(postDialogState);
+          observer.observe(dialog, {
+            attributes: true,
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+          postDialogState();
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initDialogBridge, { once: true });
+        } else {
+          initDialogBridge();
+        }
+
+        function postBackgroundReady() {
+          window.parent?.postMessage({
+            source: "kuailebozi-live-ready",
+            resolution: activeResolution,
+          }, window.location.origin);
+        }
+
+        function initReadyBridge() {
+          const app = document.getElementById("app");
+          let sent = false;
+
+          function maybeReady() {
+            if (sent) return;
+            const loading = document.getElementById("loading");
+            const canvas = document.querySelector("canvas");
+            if (loading || !canvas) return;
+            sent = true;
+            requestAnimationFrame(() => requestAnimationFrame(postBackgroundReady));
+          }
+
+          const observer = new MutationObserver(maybeReady);
+          observer.observe(app || document.body, { childList: true, subtree: true });
+          maybeReady();
+          window.setTimeout(maybeReady, 15000);
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initReadyBridge, { once: true });
+        } else {
+          initReadyBridge();
+        }
+      })();
+    </script>
+    <script>
+      (() => {
+        const cacheVersion = new URLSearchParams(window.location.search).get("v") || "2026.12";
+        const script = document.createElement("script");
+        script.type = "module";
+        script.src = `./assets/live-background.js?v=${encodeURIComponent(cacheVersion)}`;
+        document.body.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>

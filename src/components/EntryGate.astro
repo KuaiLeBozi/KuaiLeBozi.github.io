@@ -1,0 +1,28 @@
+---
+import { AUTHOR_PROFILE } from "../data/site";
+---
+<section class="entry-gate" id="entryGate" aria-label="进入主页">
+  <div class="entry-brand-block">
+    <span class="entry-kicker">SCHALE PLAYGROUND</span>
+    <div class="entry-brand">{AUTHOR_PROFILE.name}</div>
+    <p class="entry-sub">技术乐趣博客 · 基沃托斯休闲角落</p>
+  </div>
+
+  <div class="entry-actions">
+    <button class="enter-button" id="enterButton" type="button" disabled>
+      <span>TOUCH TO START</span>
+      <small id="enterButtonStatus">背景加载中...</small>
+    </button>
+    <button class="entry-skip-btn" id="skipGateButton" type="button">
+      直接进入博客 →
+    </button>
+  </div>
+</section>
+
+<button class="bgm-prompt-pill" id="bgmPromptPill" type="button" hidden>
+  <span>♪ 开启蔚蓝档案 OST</span>
+</button>
+
+<button class="peek-restore-pill" id="peekRestoreButton" type="button">
+  <span>退出赏景 · 恢复博客界面</span>
+</button>

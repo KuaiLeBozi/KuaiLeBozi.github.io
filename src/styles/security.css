@@ -1,0 +1,242 @@
+/* ==========================================================================
+   Site-Wide RBAC Visibility Rules & Schale Auth / Security Console UI
+   ========================================================================== */
+body:not([data-auth-role="owner"]) [data-owner-only] {
+  display: none !important;
+}
+
+body[data-auth-role="owner"] [data-non-owner-only] {
+  display: none !important;
+}
+
+body[data-auth-role="guest"] [data-auth-only] {
+  display: none !important;
+}
+
+/* Topbar Account Pill */
+.auth-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--blue-900);
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.9);
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+.auth-pill-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(18, 121, 220, 0.2);
+}
+
+body[data-auth-role="visitor"] .auth-pill-btn {
+  border-color: rgba(39, 168, 255, 0.85);
+  background: linear-gradient(135deg, #ebf7ff, #ffffff);
+}
+
+body[data-auth-role="owner"] .auth-pill-btn {
+  border-color: #f59e0b;
+  color: #78350f;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+}
+
+/* Global Auth Modal Backdrop & Card */
+.auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 28, 62, 0.46);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.auth-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.auth-modal-card {
+  width: min(490px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: rgba(252, 254, 255, 0.97);
+  box-shadow: 0 24px 60px rgba(8, 35, 82, 0.32);
+}
+
+.auth-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--blue-700), var(--blue-500) 60%, #ff82b2);
+}
+
+.auth-modal-close {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.auth-modal-body {
+  padding: 18px 20px 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: rgba(226, 242, 255, 0.72);
+}
+
+.auth-tab-btn {
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--blue-900);
+  font-size: 0.85rem;
+  background: transparent;
+}
+
+.auth-tab-btn.is-active {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  box-shadow: 0 4px 12px rgba(18, 121, 220, 0.22);
+}
+
+.auth-pane {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-session-banner {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(236, 247, 255, 0.9), rgba(255, 246, 251, 0.9));
+  display: grid;
+  gap: 10px;
+}
+
+.vault-unlock-box {
+  padding: 12px 14px;
+  border: 1.5px solid rgba(245, 158, 11, 0.55);
+  border-radius: var(--radius-md);
+  background: #fffbeb;
+  display: grid;
+  gap: 8px;
+}
+
+/* Protected Route Access Gate (403 Lock Screen for /studio/ and /security/) */
+.access-gate-card {
+  padding: 36px 24px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  border: 1.5px solid rgba(255, 132, 178, 0.55);
+  background: rgba(255, 252, 254, 0.92);
+}
+
+.access-gate-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  background: linear-gradient(135deg, #ffe8f2, #e3f4ff);
+  border: 1.5px solid var(--line);
+}
+
+/* Security Management Console (/security/) */
+.sec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sec-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sec-kpi-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.88);
+  display: grid;
+  gap: 4px;
+}
+
+.sec-kpi-card small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.sec-kpi-card strong {
+  color: var(--ink-strong);
+  font-size: 1.15rem;
+}
+
+.audit-table-wrap {
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.audit-row {
+  display: grid;
+  grid-template-columns: 150px 80px 140px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 0.82rem;
+  align-items: center;
+}
+
+.audit-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  text-align: center;
+}
+.audit-badge.level-info {
+  color: #0b5394;
+  background: #e0f2fe;
+}
+.audit-badge.level-warn {
+  color: #92400e;
+  background: #fef3c7;
+}
+.audit-badge.level-block {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+@media (max-width: 860px) {
+  .sec-grid { grid-template-columns: 1fr; }
+  .sec-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .audit-row { grid-template-columns: 1fr; gap: 4px; }
+}

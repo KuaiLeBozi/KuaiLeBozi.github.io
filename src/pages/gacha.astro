@@ -1,0 +1,147 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="阿罗娜募集模拟器 · 蔚蓝档案抽卡"
+  description="在什亭之匣平板上亲手签名！还原《蔚蓝档案》3% 彩光概率、十连保底、200 井招募点数兑换与学生图鉴收集的抽卡游乐场。"
+>
+  <section class="glass-card gacha-wrap" data-gacha-root>
+    <div class="gacha-header-bar">
+      <div>
+        <span class="eyebrow">SCHALE RECRUITMENT SIMULATOR · 学生募集</span>
+        <h1 style="margin:6px 0 3px;font-size:clamp(1.5rem,2.7vw,2.05rem);color:var(--ink-strong);">
+          💠 阿罗娜的什亭之匣抽卡机
+        </h1>
+        <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+          点击单抽或十连后，可以在阿罗娜递来的平板上<strong>亲手画个签名揭晓彩光</strong>！青辉石不够了随时点右侧免费补发～
+        </p>
+      </div>
+
+      <div class="gacha-wallet">
+        <span class="pyroxene-pill">
+          <span>💎 青辉石：</span>
+          <strong id="gachaPyroxene">24000</strong>
+        </span>
+        <span class="pity-pill">
+          <span>🎫 招募点数：</span>
+          <strong id="gachaPity">0 / 200</strong>
+        </span>
+        <button class="btn-secondary" id="gachaRefillBtn" type="button" style="min-height:36px;">
+          + 领 12000 钻
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Picker -->
+    <div class="gacha-banners" role="tablist" aria-label="切换募集卡池">
+      <button class="banner-tab is-active" type="button" data-banner-id="pickup">
+        <div>
+          <strong style="display:block;font-size:1rem;color:var(--ink-strong);">
+            🏖️ 特选募集：圣娅（泳装）UP！
+          </strong>
+          <small style="color:var(--muted);font-size:0.8rem;">
+            3★ 综合 3.0%（当期 UP 0.7%）· 十连第 10 发保底 ≥ 2★
+          </small>
+        </div>
+        <span class="banner-rate-badge">PICK UP</span>
+      </button>
+
+      <button class="banner-tab" type="button" data-banner-id="fes">
+        <div>
+          <strong style="display:block;font-size:1rem;color:var(--ink-strong);">
+            🌟 周年庆典 FES：三星概率翻倍！
+          </strong>
+          <small style="color:var(--muted);font-size:0.8rem;">
+            3★ 综合 6.0% 双倍狂欢（白子＊恐怖 / 未花 特选）
+          </small>
+        </div>
+        <span class="banner-rate-badge">FES 6.0%</span>
+      </button>
+    </div>
+
+    <!-- Main Interactive Stage -->
+    <div class="gacha-stage">
+      <!-- Arona Signature Tablet (shown when a pull is initiated) -->
+      <div class="sign-stage" id="gachaSignStage" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong id="gachaOmenTitle" style="font-size:0.98rem;color:var(--blue-900);">
+            💠 阿罗娜递来了募集信封！请在下方签字确认
+          </strong>
+          <button class="studio-tool-btn" id="gachaFastRevealBtn" type="button">
+            ⚡ 直接揭晓
+          </button>
+        </div>
+
+        <div class="sign-canvas-wrap">
+          <div class="sign-watermark" id="gachaSignWatermark">SIGN HERE ✎</div>
+          <canvas class="sign-canvas" id="gachaSignCanvas" width="460" height="136"></canvas>
+        </div>
+
+        <small style="color:var(--muted);font-size:0.78rem;">
+          用鼠标或手指在方框内划一笔签名即可自动开封！
+        </small>
+      </div>
+
+      <!-- Pull Result Cards Grid -->
+      <div id="gachaEmptyPrompt" style="padding:26px 12px;text-align:center;color:var(--muted);">
+        <div style="font-size:2.2rem;margin-bottom:6px;">✉️</div>
+        <p style="margin:0;font-size:0.95rem;">
+          准备好了吗，老师？点击下方按钮开始今天的募集试试手气吧！
+        </p>
+      </div>
+
+      <div class="gacha-results-grid" id="gachaResultsGrid" hidden></div>
+
+      <!-- Pull Buttons -->
+      <div class="gacha-pull-controls">
+        <button class="pull-btn-1" id="gachaPull1Btn" type="button">
+          <strong>募集 1 次</strong>
+          <small style="color:var(--muted);font-size:0.76rem;">💎 120 青辉石</small>
+        </button>
+
+        <button class="pull-btn-10" id="gachaPull10Btn" type="button">
+          <strong>募集 10 次（保底 2★+）</strong>
+          <small style="font-size:0.76rem;opacity:0.94;">💎 1200 青辉石</small>
+        </button>
+
+        <button class="pull-btn-spark" id="gachaSparkBtn" type="button" hidden>
+          <strong>🌟 200 点直接兑换 UP 3★</strong>
+          <small style="font-size:0.75rem;">消耗 200 招募点数保底入手！</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cumulative Pull Statistics -->
+    <div class="gacha-stats-row">
+      <div class="gacha-stat-box">
+        <small>累计募集次数</small>
+        <strong id="gachaStatTotal">0 抽</strong>
+      </div>
+      <div class="gacha-stat-box">
+        <small>累计获得 3★ 学生</small>
+        <strong id="gachaStat3Star" style="color:#e11d74;">0 人</strong>
+      </div>
+      <div class="gacha-stat-box">
+        <small>实测综合出彩率</small>
+        <strong id="gachaStatRate" style="color:var(--blue-700);">0.0%</strong>
+      </div>
+      <div class="gacha-stat-box">
+        <small>已解锁图鉴进度</small>
+        <strong id="gachaStatDex">0 / 22</strong>
+      </div>
+    </div>
+
+    <!-- Collected Roster Cabinet -->
+    <div style="display:grid;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:1.1rem;color:var(--ink-strong);">
+          📚 我的学生募集图鉴柜
+        </h2>
+        <button class="studio-tool-btn" id="gachaResetStatsBtn" type="button">
+          重置抽卡记录
+        </button>
+      </div>
+      <div class="roster-chips" id="gachaRosterList"></div>
+    </div>
+  </section>
+</BaseLayout>

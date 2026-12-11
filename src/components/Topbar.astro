@@ -1,0 +1,64 @@
+---
+import { SITE_META } from "../data/site";
+---
+<header class="topbar" id="siteTopbar">
+  <a class="brand" href="/" aria-label="返回首页">
+    <span class="brand-symbol">K</span>
+    <span class="brand-text">
+      <strong>{SITE_META.brandName}</strong>
+      <small>{SITE_META.brandSubtitle}</small>
+    </span>
+  </a>
+
+  <div class="topbar-right">
+    <nav class="nav-links" aria-label="主导航">
+      <a class="nav-tab" href="/" data-nav-href="/" data-nav-match="exact">首页</a>
+      <a class="nav-tab" href="/posts/" data-nav-href="/posts/" data-nav-match="prefix">文章</a>
+      <a class="nav-tab" href="/gacha/" data-nav-href="/gacha/" data-nav-match="prefix">💎 模拟抽卡</a>
+      <a class="nav-tab" href="/guestbook/" data-nav-href="/guestbook/" data-nav-match="prefix">💬 留言板</a>
+      <a class="nav-tab" href="/studio/" data-nav-href="/studio/" data-nav-match="prefix" data-owner-only>
+        ✎ 写博客
+      </a>
+      <a class="nav-tab" href="/security/" data-nav-href="/security/" data-nav-match="prefix" data-owner-only>
+        🛡️ 安全台
+      </a>
+    </nav>
+
+    <div class="topbar-tools" aria-label="账号、字体与画质控制">
+      <button
+        class="auth-pill-btn"
+        id="topbarAuthButton"
+        type="button"
+        title="登录访客通行证或站长管理账号"
+      >
+        <span id="topbarAuthLabel">🔐 登录</span>
+      </button>
+      <button
+        class="tool-btn"
+        id="fontModeButton"
+        type="button"
+        title="切换全站阅读基准字体（圆萌大圆体 / 霞鹜文楷）"
+      >
+        <span id="fontModeLabel">圆萌字</span>
+      </button>
+      <button
+        class="tool-btn"
+        id="peekModeButton"
+        type="button"
+        aria-pressed="false"
+        title="隐藏界面，欣赏圣娅动态大厅并点击触发语音"
+      >
+        <span>赏景</span>
+      </button>
+      <button
+        class="tool-btn"
+        id="bgQualityButton"
+        type="button"
+        aria-pressed="false"
+        title="切换动态背景贴图精度（2K 省流秒开 / 8K 超清原画）"
+      >
+        <span id="bgQualityLabel">2K</span>
+      </button>
+    </div>
+  </div>
+</header>

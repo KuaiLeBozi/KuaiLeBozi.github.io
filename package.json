@@ -1,0 +1,25 @@
+{
+  "name": "kuailebozi-github-io",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KuaileBozi's VM System Architecture Personal Blog (Blue Archive Schale Edition)",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.5.0",
+    "katex": "^0.16.21",
+    "mermaid": "^11.4.1",
+    "pagefind": "^1.3.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "typescript": "^5.8.2"
+  }
+}

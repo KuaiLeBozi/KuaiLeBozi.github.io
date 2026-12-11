@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Redirecting — KuaileBozi</title>
+    <script>
+      (() => {
+        const id = new URLSearchParams(window.location.search).get("id");
+        const map = {
+          homepage: "/posts/blue-archive-persistent-astro-blog/",
+        };
+        window.location.replace(map[id] || "/posts/");
+      })();
+    </script>
+    <meta http-equiv="refresh" content="0; url=/posts/" />
+  </head>
+  <body>
+    <p>正在跳转至新版博客文章页：<a href="/posts/">/posts/</a></p>
+  </body>
+</html>

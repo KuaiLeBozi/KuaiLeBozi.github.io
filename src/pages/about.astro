@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="跳转至留言板">
+  <script is:inline>
+    window.location.replace("/guestbook/");
+  </script>
+  <section class="glass-card">
+    <p style="margin:0;">
+      正在前往留言板：<a href="/guestbook/">/guestbook/</a>
+    </p>
+  </section>
+</BaseLayout>
