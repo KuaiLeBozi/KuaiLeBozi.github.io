@@ -9,13 +9,16 @@ import { AUTHOR_PROFILE } from "../data/site";
   </div>
 
   <div class="entry-actions">
-    <button class="enter-button" id="enterButton" type="button" disabled>
+    <button class="enter-button is-ready" id="enterButton" type="button">
       <span>TOUCH TO START</span>
-      <small id="enterButtonStatus">背景加载中...</small>
+      <small id="enterButtonStatus">点击进入基沃托斯</small>
     </button>
-    <button class="entry-skip-btn" id="skipGateButton" type="button">
-      直接进入博客 →
-    </button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">
+      <button class="entry-skip-btn" id="skipGateButton" type="button">
+        静音直进博客 →
+      </button>
+      <span class="entry-live-badge" id="liveBgStatusHint">✨ 动态大厅渲染中</span>
+    </div>
   </div>
 </section>
 

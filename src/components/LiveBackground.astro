@@ -1,8 +1,10 @@
 ---
 ---
+<div class="live-backdrop-poster" aria-hidden="true"></div>
 <iframe
   class="live-background"
   id="liveBackground"
+  src="/live-bg/index.html?quality=2k&v=2026.12.3"
   data-src="/live-bg/index.html"
   title="蔚蓝档案动态纪念大厅背景"
   allow="autoplay"
@@ -14,16 +16,16 @@
   (() => {
     const frame = document.getElementById("liveBackground");
     if (!frame || !frame.dataset.src) return;
-    let quality = "2k";
     try {
       const saved = localStorage.getItem("kb_bg_quality");
-      if (saved === "8k" || saved === "2k") quality = saved;
+      if (saved === "8k") {
+        frame.src = `${frame.dataset.src}?quality=8k&v=2026.12.3`;
+      }
     } catch (_) {}
-    frame.src = `${frame.dataset.src}?quality=${quality}&v=2026.12.2`;
   })();
 </script>
 
-<audio id="siteVoice" preload="auto" aria-hidden="true"></audio>
+<audio id="siteVoice" preload="none" aria-hidden="true"></audio>
 <div class="custom-cursor" id="customCursor" aria-hidden="true"></div>
 <div class="live-dialog" id="liveDialog" aria-live="polite"></div>
 <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>

@@ -1,12 +1,3 @@
-/* Local zero-latency rounded fallback font bundled with Memorial Lobby */
-@font-face {
-  font-family: "SchaleRoundLocal";
-  src: url("/live-bg/assets/font.51afcd97-DRYLDeN3.TTF") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   /* Blue Archive Schale Palette — Arona (Daylight) Default */
   --blue-950: #082b64;
@@ -56,10 +47,10 @@
   --container-max: 1320px;
   --mobile-player-clearance: 132px;
 
-  /* Cute & Comfortable Rounded Font Stacks */
-  --font-cute: "Nunito", "寒蝉全圆体", "SchaleRoundLocal", "YouYuan", "幼圆",
-    "Hiragino Maru Gothic ProN", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
-  --font-reading: "Nunito", "LXGW WenKai Screen", "LXGW WenKai", "SchaleRoundLocal",
+  /* Cute & Comfortable Rounded Font Stacks (zero-latency system fallback + async webfont) */
+  --font-cute: "寒蝉全圆体", "SF Pro Rounded", "Hiragino Maru Gothic ProN", "YouYuan", "幼圆",
+    "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-reading: "LXGW WenKai Screen", "LXGW WenKai", "寒蝉全圆体",
     "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
   --font-sans: var(--font-cute);
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono",

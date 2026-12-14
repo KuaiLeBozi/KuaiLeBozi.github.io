@@ -867,8 +867,63 @@ function initGlobalLightbox() {
   });
 }
 
+const loadedFontPacks = new Set<string>();
+function injectAsyncStylesheet(id: string, href: string, noReferrer = false) {
+  if (loadedFontPacks.has(id)) return;
+  loadedFontPacks.add(id);
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  if (noReferrer) link.referrerPolicy = "no-referrer";
+  document.head.appendChild(link);
+}
+
+/**
+ * Lazily injects heavy authoring / reading webfont stylesheets ONLY when actually used
+ * (never blocks initial landing FCP or DOMContentLoaded!).
+ */
+function ensureRichBlogFontsLoaded() {
+  const isStudioOrLogo = Boolean(
+    document.querySelector("#blogShell [data-studio-root], #blogShell [data-logo-tool-root]")
+  );
+  const needsWenkai =
+    isStudioOrLogo ||
+    document.body.dataset.fontMode === "reading" ||
+    Boolean(document.querySelector("#blogShell .prose-surface.bf-wenkai, #blogShell .prose-surface .bf-wenkai"));
+  const needsSmiley =
+    isStudioOrLogo ||
+    Boolean(document.querySelector("#blogShell .prose-surface.bf-smiley, #blogShell .prose-surface .bf-smiley"));
+  const needsGoogleSuite =
+    isStudioOrLogo ||
+    Boolean(
+      document.querySelector(
+        "#blogShell .prose-surface.bf-kuaile, #blogShell .prose-surface.bf-serif, #blogShell .prose-surface.bf-brush, #blogShell .prose-surface .bf-kuaile, #blogShell .prose-surface .bf-serif, #blogShell .prose-surface .bf-brush"
+      )
+    );
+
+  if (needsWenkai) {
+    injectAsyncStylesheet(
+      "wenkai",
+      "https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css"
+    );
+  }
+  if (needsSmiley) {
+    injectAsyncStylesheet(
+      "smiley",
+      "https://cdn.jsdelivr.net/npm/font-smiley-sans@1.0.0/style.min.css"
+    );
+  }
+  if (needsGoogleSuite) {
+    injectAsyncStylesheet(
+      "google-suite",
+      "https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Nunito:wght@500;700;800&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap"
+    );
+  }
+}
+
 function onPageHydrate() {
   syncActiveNav();
+  ensureRichBlogFontsLoaded();
   enhanceCodeBlocks();
   renderMermaidDiagrams();
   initTocScrollSpy();
@@ -1101,6 +1156,9 @@ function bootPersistentShell() {
       fontModeLabel.textContent = fontMode === "cute" ? "圆萌字" : "文楷字";
     }
     fontModeButton?.setAttribute("aria-pressed", String(fontMode === "reading"));
+    if (fontMode === "reading") {
+      ensureRichBlogFontsLoaded();
+    }
   }
 
   syncThemeUI();
@@ -1289,14 +1347,31 @@ function bootPersistentShell() {
     }
   }
 
+  const liveBgStatusHint = document.getElementById("liveBgStatusHint");
+
   function unlockEnterButton() {
-    if (!enterButton) return;
-    enterButton.disabled = false;
-    enterButton.classList.add("is-ready");
+    document.body.classList.add("is-live-ready");
+    if (enterButton) {
+      enterButton.disabled = false;
+      enterButton.classList.add("is-ready");
+    }
     if (enterButtonStatus) enterButtonStatus.textContent = "进入基沃托斯";
+    if (liveBgStatusHint) liveBgStatusHint.textContent = "🏖️ 圣娅记忆大厅已就绪 ♪";
   }
 
-  window.setTimeout(unlockEnterButton, 6000);
+  // Handle ultra-fast cached iframe finishing before deferred shell script attaches message listener
+  try {
+    const ld = liveBackground?.contentDocument;
+    if (ld && !ld.getElementById("loading") && ld.querySelector("canvas")) {
+      unlockEnterButton();
+    }
+  } catch {
+    // ignore
+  }
+
+  window.setTimeout(() => {
+    document.body.classList.add("is-live-ready");
+  }, 4500);
 
   enterButton?.addEventListener("click", () => markEntered(true));
   skipGateButton?.addEventListener("click", () => markEntered(false));
@@ -1332,7 +1407,8 @@ function bootPersistentShell() {
     }
     syncQualityUI();
     if (liveBackground?.dataset.src) {
-      liveBackground.src = `${liveBackground.dataset.src}?quality=${bgQuality}&v=2026.12.2`;
+      document.body.classList.remove("is-live-ready");
+      liveBackground.src = `${liveBackground.dataset.src}?quality=${bgQuality}&v=2026.12.3`;
       showToast(
         bgQuality === "8k"
           ? "正在切换至 8K 超清原画动态背景..."

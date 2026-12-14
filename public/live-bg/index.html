@@ -4,13 +4,33 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dynamic Background</title>
+    <link rel="stylesheet" href="./assets/live-background.css?v=2026.12.3" />
+    <link rel="modulepreload" href="./assets/live-background.js?v=2026.12.3" />
+    <link rel="preload" href="./loadJson.json" as="fetch" crossorigin="anonymous" />
     <script>
       (() => {
-        const cacheVersion = new URLSearchParams(window.location.search).get("v") || "2026.12";
-        const style = document.createElement("link");
-        style.rel = "stylesheet";
-        style.href = `./assets/live-background.css?v=${encodeURIComponent(cacheVersion)}`;
-        document.head.appendChild(style);
+        // Kick off parallel downloads of Spine2D assets immediately before JS finishes parsing
+        let q = "2k";
+        try {
+          const p = new URLSearchParams(window.location.search).get("quality");
+          if (p === "8k" || p === "2k") q = p;
+          else if (localStorage.getItem("kb_bg_quality") === "8k") q = "8k";
+        } catch (_) {}
+
+        const hints = [
+          { href: `./${q}/CH0295_home.atlas`, as: "fetch", crossOrigin: "anonymous" },
+          { href: `./${q}/CH0295_home.skel`, as: "fetch", crossOrigin: "anonymous" },
+          { href: `./${q}/CH0295_home.png`, as: "image" },
+          { href: `./${q}/CH0295_home_2.png`, as: "image" },
+        ];
+        for (const h of hints) {
+          const link = document.createElement("link");
+          link.rel = "preload";
+          link.href = h.href;
+          link.as = h.as;
+          if (h.crossOrigin) link.crossOrigin = h.crossOrigin;
+          document.head.appendChild(link);
+        }
       })();
     </script>
     <style>
@@ -44,8 +64,12 @@
         const originalXHRSend = XMLHttpRequest.prototype.send;
         const nativeGetItem = Storage.prototype.getItem;
         const nativeSetItem = Storage.prototype.setItem;
-        const blockedAudio = /(?:^|\/)Bgm\.wav(?:$|[?#])/i;
+        const blockedAudio = /(?:^|\/)bgm\.wav(?:$|[?#])/i;
+        const blockedLoadingImg = /(?:^|\/)loading\.webp(?:$|[?#])/i;
+        const BLANK_GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
         const srcDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src");
+        const imgSrcDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+        const nativeSetAttribute = Element.prototype.setAttribute;
         const nativePlay = HTMLMediaElement.prototype.play;
         const nativePause = HTMLMediaElement.prototype.pause;
         let activeResolution = "2k";
@@ -70,6 +94,37 @@
             return `./sound/${fileName}`;
           }
           return clean;
+        }
+
+        // Prevent hidden loading.webp (241KB) and non-existent BGM.wav (404) from ever hitting the network
+        Element.prototype.setAttribute = function (name, value) {
+          if (String(name).toLowerCase() === "src") {
+            const strVal = String(value || "");
+            if (blockedLoadingImg.test(strVal)) {
+              return nativeSetAttribute.call(this, name, BLANK_GIF);
+            }
+            if (this.id === "bgm" || blockedAudio.test(strVal)) {
+              return;
+            }
+          }
+          return nativeSetAttribute.call(this, name, value);
+        };
+
+        if (imgSrcDescriptor?.set && imgSrcDescriptor?.get) {
+          Object.defineProperty(HTMLImageElement.prototype, "src", {
+            configurable: true,
+            enumerable: imgSrcDescriptor.enumerable,
+            get() {
+              return imgSrcDescriptor.get.call(this);
+            },
+            set(value) {
+              if (blockedLoadingImg.test(String(value || ""))) {
+                imgSrcDescriptor.set.call(this, BLANK_GIF);
+                return;
+              }
+              imgSrcDescriptor.set.call(this, value);
+            },
+          });
         }
 
         XMLHttpRequest.prototype.send = function (...args) {
@@ -277,14 +332,6 @@
         }
       })();
     </script>
-    <script>
-      (() => {
-        const cacheVersion = new URLSearchParams(window.location.search).get("v") || "2026.12";
-        const script = document.createElement("script");
-        script.type = "module";
-        script.src = `./assets/live-background.js?v=${encodeURIComponent(cacheVersion)}`;
-        document.body.appendChild(script);
-      })();
-    </script>
+    <script type="module" src="./assets/live-background.js?v=2026.12.3"></script>
   </body>
 </html>

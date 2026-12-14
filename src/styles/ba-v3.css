@@ -6,6 +6,54 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
+   0. Instant Kivotos Ambient Poster Backdrop & Smooth Spine2D Fade-In
+   -------------------------------------------------------------------------- */
+.live-backdrop-poster {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 26%, rgba(255, 224, 152, 0.72), transparent 36%),
+    radial-gradient(circle at 24% 18%, rgba(125, 211, 252, 0.56), transparent 44%),
+    linear-gradient(155deg, #bfeaff 0%, #dff5ff 44%, #ffdbe9 78%, #ffe5b8 100%);
+}
+
+body[data-theme="plana"] .live-backdrop-poster {
+  background:
+    radial-gradient(circle at 78% 26%, rgba(56, 189, 248, 0.25), transparent 40%),
+    radial-gradient(circle at 24% 18%, rgba(168, 85, 247, 0.24), transparent 45%),
+    linear-gradient(155deg, #071122 0%, #0f2040 52%, #1d1638 100%);
+}
+
+.live-background {
+  background: transparent !important;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+body.is-live-ready .live-background {
+  opacity: 1;
+}
+
+.entry-live-badge {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  color: var(--blue-900);
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+body[data-theme="plana"] .entry-live-badge {
+  color: #e0f2fe;
+  border-color: rgba(125, 211, 252, 0.4);
+  background: rgba(13, 25, 48, 0.78);
+}
+
+/* --------------------------------------------------------------------------
    1. Plana Twilight Starlight Veil, Halo VFX Canvas & Theme Shockwave Overlay
    -------------------------------------------------------------------------- */
 .plana-night-veil {

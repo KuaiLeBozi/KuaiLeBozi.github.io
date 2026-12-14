@@ -63,26 +63,24 @@ const cspPolicy = [
       href="/rss.xml"
     />
 
-    <!-- Multi-Font Suite for Site UI & Rich Multi-Font Blog Authoring -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700&family=Nunito:wght@500;700;800&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/font-smiley-sans@1.0.0/style.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fontsapi.zeoseven.com/3/main/result.css"
-      referrerpolicy="no-referrer"
-    />
+    <!-- Non-blocking rounded Chinese UI font (zero impact on First Paint!) -->
+    <link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin />
+    <script is:inline>
+      (() => {
+        const l = document.createElement("link");
+        l.rel = "stylesheet";
+        l.href = "https://fontsapi.zeoseven.com/3/main/result.css";
+        l.referrerPolicy = "no-referrer";
+        document.head.appendChild(l);
+      })();
+    </script>
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fontsapi.zeoseven.com/3/main/result.css"
+        referrerpolicy="no-referrer"
+      />
+    </noscript>
 
     <ClientRouter />
   </head>
