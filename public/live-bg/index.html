@@ -4,18 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dynamic Background</title>
-    <link rel="stylesheet" href="./assets/live-background.css?v=2026.12.3" />
-    <link rel="modulepreload" href="./assets/live-background.js?v=2026.12.3" />
+    <link rel="stylesheet" href="./assets/live-background.css?v=2026.12.4" />
+    <link rel="modulepreload" href="./assets/live-background.js?v=2026.12.4" />
     <link rel="preload" href="./loadJson.json" as="fetch" crossorigin="anonymous" />
     <script>
       (() => {
         // Kick off parallel downloads of Spine2D assets immediately before JS finishes parsing
-        let q = "2k";
-        try {
-          const p = new URLSearchParams(window.location.search).get("quality");
-          if (p === "8k" || p === "2k") q = p;
-          else if (localStorage.getItem("kb_bg_quality") === "8k") q = "8k";
-        } catch (_) {}
+        // Always default to 2k unless explicitly requested via URL ?quality=8k in current session
+        const p = new URLSearchParams(window.location.search).get("quality");
+        const q = p === "8k" ? "8k" : "2k";
 
         const hints = [
           { href: `./${q}/CH0295_home.atlas`, as: "fetch", crossOrigin: "anonymous" },
@@ -75,15 +72,8 @@
         let activeResolution = "2k";
 
         function resolveRequestedQuality() {
-          try {
-            const param = new URLSearchParams(window.location.search).get("quality");
-            if (param === "8k" || param === "2k") return param;
-            const stored = nativeGetItem.call(window.localStorage, "kb_bg_quality");
-            if (stored === "8k" || stored === "2k") return stored;
-          } catch {
-            // Ignore storage access errors in restricted privacy contexts.
-          }
-          return "2k";
+          const param = new URLSearchParams(window.location.search).get("quality");
+          return param === "8k" ? "8k" : "2k";
         }
 
         function normalizeVoiceSrc(rawValue) {
@@ -332,6 +322,6 @@
         }
       })();
     </script>
-    <script type="module" src="./assets/live-background.js?v=2026.12.3"></script>
+    <script type="module" src="./assets/live-background.js?v=2026.12.4"></script>
   </body>
 </html>

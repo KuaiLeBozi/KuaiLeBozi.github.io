@@ -1068,8 +1068,8 @@ function bootPersistentShell() {
   playerResize?.setAttribute("aria-label", playerCompact ? "展开播放器" : "收起播放器");
 
   try {
-    const storedQ = localStorage.getItem("kb_bg_quality");
-    if (storedQ === "8k" || storedQ === "2k") bgQuality = storedQ;
+    // Always start in 2k on a fresh visit; remove any legacy persisted 8k flag
+    localStorage.removeItem("kb_bg_quality");
     const storedFont = localStorage.getItem("kb_font_mode");
     if (storedFont === "reading" || storedFont === "cute") fontMode = storedFont;
     const storedTheme = localStorage.getItem("kb_theme");
@@ -1400,19 +1400,14 @@ function bootPersistentShell() {
 
   bgQualityButton?.addEventListener("click", () => {
     bgQuality = bgQuality === "2k" ? "8k" : "2k";
-    try {
-      localStorage.setItem("kb_bg_quality", bgQuality);
-    } catch {
-      // ignore
-    }
     syncQualityUI();
     if (liveBackground?.dataset.src) {
       document.body.classList.remove("is-live-ready");
-      liveBackground.src = `${liveBackground.dataset.src}?quality=${bgQuality}&v=2026.12.3`;
+      liveBackground.src = `${liveBackground.dataset.src}?quality=${bgQuality}&v=2026.12.4`;
       showToast(
         bgQuality === "8k"
-          ? "正在切换至 8K 超清原画动态背景..."
-          : "已切换至 2K 省流流畅动态背景"
+          ? "正在切换至 8K 超清原画（仅本次浏览生效，下次打开默认 2K）..."
+          : "已切换至 2K 流畅动态背景"
       );
     }
   });
