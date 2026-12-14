@@ -69,7 +69,7 @@ const serializedPosts = allPosts
 
     <!-- Post Management Bar -->
     <div class="studio-post-bar">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 280px;min-width:0;max-width:100%;">
         <button id="studioNewPostBtn" class="btn-primary" type="button" style="min-height:36px;">
           + 新建文章
         </button>
@@ -165,6 +165,23 @@ const serializedPosts = allPosts
             <span>🖼 传封面</span>
             <input id="studioCoverFile" type="file" accept="image/*" hidden />
           </label>
+          <button
+            id="studioGenBaCoverBtn"
+            class="btn-pink"
+            type="button"
+            style="min-height:38px;white-space:nowrap;font-size:0.84rem;"
+            title="根据当前文章标题一键生成蔚蓝档案风 1200×630 头图封面"
+          >
+            🎨 生成 BA 封面
+          </button>
+          <a
+            class="studio-tool-btn"
+            href="/tools/logo/"
+            style="display:inline-flex;align-items:center;min-height:38px;white-space:nowrap;"
+            title="打开高级 BA Logo 与封面工坊"
+          >
+            工坊 ↗
+          </a>
         </div>
       </div>
 
@@ -173,7 +190,7 @@ const serializedPosts = allPosts
         <input id="studioDate" class="studio-input" type="date" />
       </div>
 
-      <div class="studio-field" style="display:flex;align-items:end;gap:14px;padding-bottom:8px;">
+      <div class="studio-field" style="display:flex;flex-wrap:wrap;align-items:end;gap:14px;padding-bottom:8px;">
         <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.84rem;color:var(--ink);cursor:pointer;">
           <input id="studioFeatured" type="checkbox" />
           <span>⭐ 精选置顶</span>
@@ -250,6 +267,7 @@ const serializedPosts = allPosts
           </button>
           <button type="button" class="studio-tool-btn" data-insert="callout-blue">💠 蓝提示框</button>
           <button type="button" class="studio-tool-btn" data-insert="callout-pink">🌸 粉贴士框</button>
+          <button type="button" class="studio-tool-btn" data-insert="momotalk">💬 MomoTalk剧场</button>
           <button type="button" class="studio-tool-btn" data-insert="spoiler">🎁 折叠彩蛋</button>
           <button type="button" class="studio-tool-btn" data-insert="checklist">☑ 待办</button>
           <button type="button" class="studio-tool-btn" data-insert="codeblock">💻 代码块</button>

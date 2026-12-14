@@ -1,0 +1,72 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="基沃托斯碎碎念 · Moments"
+  description="KuaileBozi 的轻量图文动态流：随时记录灵光乍现的技术脑洞、折腾截图与基沃托斯日常摸鱼瞬间。"
+>
+  <div data-moments-root style="display:grid;gap:16px;">
+    <section class="glass-card">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <span class="eyebrow">SCHALE MOMENTS · 灵感碎片与日常动态</span>
+          <h1 style="margin:6px 0 3px;font-size:clamp(1.45rem,2.6vw,2rem);color:var(--ink-strong);">
+            ✨ 基沃托斯碎碎念
+          </h1>
+          <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+            不用凑满几千字长文，随时记下折腾代码的小惊喜、截图与日常想法（点击配图可灯箱放大）。
+          </p>
+        </div>
+
+        <span class="tag-chip" id="momentsCountBadge" style="font-size:0.82rem;">3 条动态</span>
+      </div>
+    </section>
+
+    <!-- Owner-Only Quick Moment Composer -->
+    <form
+      id="momentComposerForm"
+      class="glass-card"
+      data-owner-only
+      style="display:grid;gap:10px;padding:16px 18px;"
+    >
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <select id="momentMoodSelect" class="studio-tool-select">
+          <option value="✨ 灵感瞬间">✨ 灵感瞬间</option>
+          <option value="💻 折腾记录">💻 折腾记录</option>
+          <option value="💎 欧气晒卡">💎 欧气晒卡</option>
+          <option value="☕ 摸鱼日常">☕ 摸鱼日常</option>
+          <option value="🌙 深夜思考">🌙 深夜思考</option>
+        </select>
+        <input
+          id="momentTagsInput"
+          class="studio-input"
+          type="text"
+          style="height:32px;flex:1 1 200px;font-size:0.84rem;"
+          placeholder="标签（逗号分隔，例如：折腾, 前端, 抽卡）"
+        />
+        <label class="studio-tool-btn" style="cursor:pointer;">
+          <span>🖼 配图（支持 Ctrl+V）</span>
+          <input id="momentImgInput" type="file" accept="image/*" multiple hidden />
+        </label>
+      </div>
+
+      <textarea
+        id="momentTextInput"
+        class="momotalk-textarea"
+        style="min-height:76px;"
+        placeholder="此刻脑子里冒出了什么好玩的想法？支持直接 Ctrl + V 粘贴截图..."
+      ></textarea>
+
+      <div id="momentUploadPreview" style="display:flex;flex-wrap:wrap;gap:10px;" hidden></div>
+
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="btn-pink" type="submit" style="min-height:36px;">
+          ✨ 发布碎碎念
+        </button>
+      </div>
+    </form>
+
+    <!-- Moments Timeline Stream -->
+    <div class="moments-timeline" id="momentsList"></div>
+  </div>
+</BaseLayout>

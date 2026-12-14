@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleReactions from "../../components/ArticleReactions.astro";
 import Comments from "../../components/Comments.astro";
 ---
 <BaseLayout title="文章阅读" description="浏览在沙勒写作台发布的博客文章。">
@@ -24,6 +25,8 @@ import Comments from "../../components/Comments.astro";
       </header>
 
       <div class="prose-content" id="localPostBody"></div>
+
+      <ArticleReactions slug="local-post" />
 
       <Comments issueTerm="local-posts" />
     </article>

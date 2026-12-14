@@ -1,0 +1,35 @@
+---
+export interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+<div class="ba-reaction-bar" data-reactions-root data-reaction-slug={slug} data-pagefind-ignore>
+  <div>
+    <strong style="display:block;font-size:0.9rem;color:var(--ink-strong);">
+      💠 给这篇笔记贴一张沙勒表情贴纸吧！
+    </strong>
+    <small style="color:var(--muted);font-size:0.76rem;">
+      点击喜欢的贴纸表达态度（会绽放光环小特效 ♪）
+    </small>
+  </div>
+
+  <div class="ba-reaction-pills">
+    <button class="ba-react-btn" type="button" data-react-key="spark">
+      <span>✨ 神仙干货</span>
+      <strong data-react-count>6</strong>
+    </button>
+    <button class="ba-react-btn" type="button" data-react-key="pyro">
+      <span>💎 吸口欧气</span>
+      <strong data-react-count>4</strong>
+    </button>
+    <button class="ba-react-btn" type="button" data-react-key="tea">
+      <span>☕ 喝茶摸鱼</span>
+      <strong data-react-count>3</strong>
+    </button>
+    <button class="ba-react-btn" type="button" data-react-key="urge">
+      <span>🔥 催更下篇</span>
+      <strong data-react-count>5</strong>
+    </button>
+  </div>
+</div>

@@ -1,4 +1,6 @@
 import { initMomoTalkComments } from "./momotalk-comments";
+import { bootHaloClickVfx, isVfxEnabled, setVfxEnabled } from "./halo-vfx";
+import { initCommandPalette } from "./command-palette";
 import {
   clearOwnerVault,
   getCurrentSession,
@@ -146,8 +148,14 @@ function enhanceCodeBlocks() {
     const bar = document.createElement("div");
     bar.className = "code-frame-bar";
 
+    const leftWrap = document.createElement("span");
+    leftWrap.className = "code-frame-left";
+    const dots = document.createElement("span");
+    dots.className = "code-term-dots";
+    dots.innerHTML = "<i></i><i></i><i></i>";
     const label = document.createElement("span");
     label.textContent = lang;
+    leftWrap.append(dots, label);
 
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
@@ -157,6 +165,7 @@ function enhanceCodeBlocks() {
       const code = pre.querySelector("code")?.innerText ?? pre.innerText;
       try {
         await navigator.clipboard.writeText(code);
+        playSchaleTapChime();
         copyBtn.textContent = "已复制 ✓";
         window.setTimeout(() => {
           copyBtn.textContent = "复制代码";
@@ -166,7 +175,7 @@ function enhanceCodeBlocks() {
       }
     });
 
-    bar.append(label, copyBtn);
+    bar.append(leftWrap, copyBtn);
     pre.replaceWith(wrapper);
     wrapper.append(bar, pre);
   });
@@ -755,6 +764,109 @@ function initCopyChannels() {
   });
 }
 
+function initArticleReactions() {
+  const root = document.querySelector<HTMLElement>("#blogShell [data-reactions-root]");
+  if (!root || root.dataset.bound === "1") return;
+  root.dataset.bound = "1";
+
+  const slug =
+    root.dataset.reactionSlug === "local-post"
+      ? `local:${new URLSearchParams(window.location.search).get("slug") || "default"}`
+      : root.dataset.reactionSlug || window.location.pathname;
+
+  const STORAGE_KEY = "kb_article_reacts_v1";
+  let store: Record<string, Record<string, boolean>> = {};
+  try {
+    store = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    store = {};
+  }
+  const pageState = store[slug] || {};
+
+  root.querySelectorAll<HTMLButtonElement>("[data-react-key]").forEach((btn) => {
+    const key = btn.dataset.reactKey || "";
+    const countEl = btn.querySelector<HTMLElement>("[data-react-count]");
+    const baseCount = Number(countEl?.textContent || 0);
+
+    const syncBtn = () => {
+      const active = Boolean(pageState[key]);
+      btn.classList.toggle("is-reacted", active);
+      if (countEl) countEl.textContent = String(baseCount + (active ? 1 : 0));
+    };
+    syncBtn();
+
+    btn.addEventListener("click", () => {
+      pageState[key] = !pageState[key];
+      store[slug] = pageState;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch {
+        // ignore
+      }
+      syncBtn();
+      if (pageState[key]) {
+        playSchaleTapChime();
+        const rect = btn.getBoundingClientRect();
+        window.dispatchEvent(
+          new CustomEvent("kb:halo-burst", {
+            detail: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, kind: "normal" },
+          })
+        );
+      }
+    });
+  });
+}
+
+function updateReadingProgressBar() {
+  const bar = document.getElementById("readingProgressBar");
+  if (!bar) return;
+  const article = document.querySelector<HTMLElement>("#blogShell .prose-surface");
+  if (!article) {
+    bar.classList.remove("is-active");
+    bar.style.width = "0%";
+    return;
+  }
+  bar.classList.add("is-active");
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+  bar.style.width = `${pct.toFixed(1)}%`;
+}
+
+function initGlobalLightbox() {
+  const box = document.getElementById("baLightbox");
+  const imgEl = document.getElementById("baLightboxImg") as HTMLImageElement | null;
+  const capEl = document.getElementById("baLightboxCap");
+  const closeBtn = document.getElementById("baLightboxClose");
+  if (!box || !imgEl) return;
+
+  const close = () => {
+    box.hidden = true;
+    imgEl.src = "";
+  };
+
+  closeBtn?.addEventListener("click", close);
+  box.addEventListener("click", (e) => {
+    if (e.target === box) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !box.hidden) close();
+  });
+
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element | null;
+    if (!target || target.tagName !== "IMG") return;
+    if (!target.closest(".prose-content, .article-cover-banner, .moment-gallery")) return;
+    const clickedImg = target as HTMLImageElement;
+    if (!clickedImg.src) return;
+    imgEl.src = clickedImg.src;
+    imgEl.alt = clickedImg.alt || "";
+    const figCap = clickedImg.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+    if (capEl) capEl.textContent = figCap || clickedImg.alt || "";
+    box.hidden = false;
+    playSchaleTapChime();
+  });
+}
+
 function onPageHydrate() {
   syncActiveNav();
   enhanceCodeBlocks();
@@ -763,7 +875,18 @@ function onPageHydrate() {
   initArchiveSearchAndFilter();
   initMomoTalkComments(showToast);
   initHomeFortuneWidget();
+  initArticleReactions();
+  updateReadingProgressBar();
   hydrateInstantPostsAndLocalReader();
+
+  const homeCmdkTile = document.getElementById("homeOpenCmdkTile");
+  if (homeCmdkTile && homeCmdkTile.dataset.bound !== "1") {
+    homeCmdkTile.dataset.bound = "1";
+    homeCmdkTile.addEventListener("click", () => {
+      document.getElementById("cmdkOpenButton")?.click();
+    });
+  }
+
   if (document.querySelector("#blogShell [data-studio-root]")) {
     import("./studio-client").then((m) => m.initBlogStudio(showToast, renderMermaidDiagrams));
   }
@@ -772,6 +895,12 @@ function onPageHydrate() {
   }
   if (document.querySelector("#blogShell [data-security-console-root]")) {
     import("./security-console").then((m) => m.initSecurityConsole(showToast));
+  }
+  if (document.querySelector("#blogShell [data-logo-tool-root]")) {
+    import("./ba-logo-tool").then((m) => m.initBaLogoTool(showToast));
+  }
+  if (document.querySelector("#blogShell [data-moments-root]")) {
+    import("./moments-client").then((m) => m.initMomentsFeed(showToast));
   }
   initCopyChannels();
 }
@@ -827,6 +956,9 @@ function bootPersistentShell() {
 
   document.addEventListener("astro:page-load", onPageHydrate);
   initGlobalAuthModal();
+  initGlobalLightbox();
+  bootHaloClickVfx();
+  window.addEventListener("scroll", updateReadingProgressBar, { passive: true });
 
   // 2. Shell DOM references
   const liveBackground = document.getElementById("liveBackground") as HTMLIFrameElement | null;
@@ -835,6 +967,11 @@ function bootPersistentShell() {
   const enterButtonStatus = document.getElementById("enterButtonStatus");
   const skipGateButton = document.getElementById("skipGateButton") as HTMLButtonElement | null;
   const bgmPromptPill = document.getElementById("bgmPromptPill") as HTMLButtonElement | null;
+  const themeModeButton = document.getElementById("themeModeButton") as HTMLButtonElement | null;
+  const themeModeLabel = document.getElementById("themeModeLabel");
+  const themeRevealOverlay = document.getElementById("themeRevealOverlay");
+  const glassModeButton = document.getElementById("glassModeButton") as HTMLButtonElement | null;
+  const glassModeLabel = document.getElementById("glassModeLabel");
   const fontModeButton = document.getElementById("fontModeButton") as HTMLButtonElement | null;
   const fontModeLabel = document.getElementById("fontModeLabel");
   const peekModeButton = document.getElementById("peekModeButton") as HTMLButtonElement | null;
@@ -853,7 +990,9 @@ function bootPersistentShell() {
   const musicSelect = document.getElementById("musicSelect") as HTMLSelectElement | null;
   const musicVolumeDown = document.getElementById("musicVolumeDown") as HTMLButtonElement | null;
   const musicVolumeUp = document.getElementById("musicVolumeUp") as HTMLButtonElement | null;
+  const musicVolumeSlider = document.getElementById("musicVolumeSlider") as HTMLInputElement | null;
   const musicVolumeLabel = document.getElementById("musicVolumeLabel");
+  const musicVisualizer = document.getElementById("musicVisualizer") as HTMLCanvasElement | null;
   const siteMusic = document.getElementById("siteMusic") as HTMLAudioElement | null;
 
   const tracks: MusicTrack[] = siteMusic?.dataset.tracks
@@ -863,23 +1002,92 @@ function bootPersistentShell() {
   let musicIndex = 0;
   let musicReady = false;
   let musicPlaying = false;
-  let playerCompact = window.innerWidth <= 900;
+  let playerCompact = true;
   let bgQuality = "2k";
   let fontMode: "cute" | "reading" = "cute";
+  let themeMode: "arona" | "plana" = "arona";
+  let glassMode: "balanced" | "airy" | "solid" = "balanced";
 
-  if (playerCompact) {
-    fixedPlayer?.classList.add("is-compact");
-    playerResize?.setAttribute("aria-pressed", "true");
-    playerResize?.setAttribute("aria-label", "展开播放器");
-  }
+  fixedPlayer?.classList.toggle("is-compact", playerCompact);
+  playerResize?.setAttribute("aria-pressed", String(playerCompact));
+  playerResize?.setAttribute("aria-label", playerCompact ? "展开播放器" : "收起播放器");
 
   try {
     const storedQ = localStorage.getItem("kb_bg_quality");
     if (storedQ === "8k" || storedQ === "2k") bgQuality = storedQ;
     const storedFont = localStorage.getItem("kb_font_mode");
     if (storedFont === "reading" || storedFont === "cute") fontMode = storedFont;
+    const storedTheme = localStorage.getItem("kb_theme");
+    if (storedTheme === "plana" || storedTheme === "arona") themeMode = storedTheme;
+    const storedGlass = localStorage.getItem("kb_glass_mode");
+    if (storedGlass === "airy" || storedGlass === "balanced" || storedGlass === "solid") {
+      glassMode = storedGlass;
+    }
   } catch {
     // ignore
+  }
+
+  function syncThemeUI() {
+    document.body.dataset.theme = themeMode;
+    if (themeModeLabel) {
+      themeModeLabel.textContent = themeMode === "plana" ? "🌙 普拉娜" : "☀️ 阿罗娜";
+    }
+    themeModeButton?.setAttribute("aria-pressed", String(themeMode === "plana"));
+  }
+
+  function toggleThemeMode(originEl?: HTMLElement | null) {
+    themeMode = themeMode === "arona" ? "plana" : "arona";
+    try {
+      localStorage.setItem("kb_theme", themeMode);
+    } catch {
+      // ignore
+    }
+
+    if (themeRevealOverlay) {
+      const rect = (originEl || themeModeButton)?.getBoundingClientRect();
+      const rx = rect ? `${Math.round(rect.left + rect.width / 2)}px` : "85%";
+      const ry = rect ? `${Math.round(rect.top + rect.height / 2)}px` : "36px";
+      themeRevealOverlay.style.setProperty("--reveal-x", rx);
+      themeRevealOverlay.style.setProperty("--reveal-y", ry);
+      themeRevealOverlay.dataset.targetTheme = themeMode;
+      themeRevealOverlay.classList.remove("is-animating");
+      void themeRevealOverlay.offsetWidth;
+      themeRevealOverlay.classList.add("is-animating");
+    }
+
+    syncThemeUI();
+    playSchaleTapChime();
+    showToast(
+      themeMode === "plana"
+        ? "🌙 已切换至「普拉娜 · 夜」深空暗夜护眼模式"
+        : "☀️ 已切换至「阿罗娜 · 昼」清透沙勒晴空模式"
+    );
+  }
+
+  function syncGlassUI() {
+    document.body.dataset.glass = glassMode;
+    if (glassModeLabel) {
+      glassModeLabel.textContent =
+        glassMode === "airy" ? "通透" : glassMode === "solid" ? "专注" : "均衡";
+    }
+  }
+
+  function cycleGlassMode() {
+    glassMode = glassMode === "balanced" ? "airy" : glassMode === "airy" ? "solid" : "balanced";
+    try {
+      localStorage.setItem("kb_glass_mode", glassMode);
+    } catch {
+      // ignore
+    }
+    syncGlassUI();
+    playSchaleTapChime();
+    showToast(
+      glassMode === "airy"
+        ? "🪟 玻璃通透度：极简通透（让背景圣娅清晰透出）"
+        : glassMode === "solid"
+          ? "🪟 玻璃通透度：专注高对比阅读模式"
+          : "🪟 玻璃通透度：均衡毛玻璃默认模式"
+    );
   }
 
   function syncQualityUI() {
@@ -895,8 +1103,13 @@ function bootPersistentShell() {
     fontModeButton?.setAttribute("aria-pressed", String(fontMode === "reading"));
   }
 
+  syncThemeUI();
+  syncGlassUI();
   syncQualityUI();
   syncFontUI();
+
+  themeModeButton?.addEventListener("click", () => toggleThemeMode(themeModeButton));
+  glassModeButton?.addEventListener("click", cycleGlassMode);
 
   fontModeButton?.addEventListener("click", () => {
     fontMode = fontMode === "cute" ? "reading" : "cute";
@@ -921,7 +1134,77 @@ function bootPersistentShell() {
     return Math.min(max, Math.max(min, val));
   }
 
-  // 3. Music Player Logic
+  // 3. Music Player Logic & Real-Time Audio Spectrum Visualizer
+  let analyserNode: AnalyserNode | null = null;
+  let analyserBins: Uint8Array<ArrayBuffer> | null = null;
+  let vizRafId = 0;
+
+  function ensureAudioAnalyser() {
+    if (analyserNode || !siteMusic) return;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!window.__KB_AUDIO_CTX__) window.__KB_AUDIO_CTX__ = new AudioCtx();
+      const ctx = window.__KB_AUDIO_CTX__;
+      const source = ctx.createMediaElementSource(siteMusic);
+      analyserNode = ctx.createAnalyser();
+      analyserNode.fftSize = 64;
+      source.connect(analyserNode);
+      analyserNode.connect(ctx.destination);
+      analyserBins = new Uint8Array(new ArrayBuffer(analyserNode.frequencyBinCount));
+    } catch {
+      analyserNode = null;
+    }
+  }
+
+  function drawVisualizerFrame() {
+    if (!musicVisualizer) return;
+    const ctx = musicVisualizer.getContext("2d");
+    if (!ctx) return;
+
+    const W = musicVisualizer.width;
+    const H = musicVisualizer.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const bars = 24;
+    const gap = 3;
+    const barW = (W - gap * (bars - 1)) / bars;
+    const now = performance.now() / 1000;
+
+    if (analyserNode && analyserBins && musicPlaying) {
+      analyserNode.getByteFrequencyData(analyserBins);
+    }
+
+    for (let i = 0; i < bars; i += 1) {
+      let norm = 0.08;
+      if (musicPlaying) {
+        if (analyserNode && analyserBins) {
+          norm = Math.max(0.12, (analyserBins[i % analyserBins.length] || 0) / 255);
+        } else {
+          norm = 0.25 + 0.55 * Math.abs(Math.sin(now * 4.2 + i * 0.55));
+        }
+      }
+      const h = Math.max(3, Math.round(norm * (H - 4)));
+      const x = i * (barW + gap);
+      const y = H - h;
+      const g = ctx.createLinearGradient(0, y, 0, H);
+      g.addColorStop(0, "#ff7eb3");
+      g.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW, h, 2);
+      ctx.fill();
+    }
+
+    if (musicPlaying && !playerCompact) {
+      vizRafId = window.requestAnimationFrame(drawVisualizerFrame);
+    } else {
+      vizRafId = 0;
+    }
+  }
+
   function updateMusicState(playing: boolean) {
     musicPlaying = playing;
     fixedPlayer?.classList.toggle("is-playing", playing);
@@ -929,13 +1212,22 @@ function bootPersistentShell() {
     if (playing && bgmPromptPill) {
       bgmPromptPill.hidden = true;
     }
+    if (playing && !playerCompact && !vizRafId) {
+      drawVisualizerFrame();
+    } else if (!playing) {
+      drawVisualizerFrame();
+    }
   }
 
   function setMusicVolume(vol: number) {
     if (!siteMusic) return;
     siteMusic.volume = clamp(vol, 0, 1);
+    const pct = Math.round(siteMusic.volume * 100);
     if (musicVolumeLabel) {
-      musicVolumeLabel.textContent = `${Math.round(siteMusic.volume * 100)}%`;
+      musicVolumeLabel.textContent = `${pct}%`;
+    }
+    if (musicVolumeSlider) {
+      musicVolumeSlider.value = String(pct);
     }
   }
 
@@ -953,6 +1245,10 @@ function bootPersistentShell() {
 
   function playMusic() {
     if (!siteMusic || tracks.length === 0) return;
+    ensureAudioAnalyser();
+    if (window.__KB_AUDIO_CTX__?.state === "suspended") {
+      window.__KB_AUDIO_CTX__.resume().catch(() => {});
+    }
     if (!musicReady) {
       setMusicTrack(musicIndex);
       setMusicVolume(0.38);
@@ -1054,7 +1350,7 @@ function bootPersistentShell() {
 
   fixedPlayer?.addEventListener("pointerdown", (e) => {
     const target = e.target as Element | null;
-    if (target?.closest(".player-resize, .music-toggle, .music-control, .music-select")) return;
+    if (target?.closest(".player-resize, .music-toggle, .music-control, .music-select, .music-volume-slider")) return;
     const rect = fixedPlayer.getBoundingClientRect();
     dragging = true;
     moved = false;
@@ -1114,6 +1410,43 @@ function bootPersistentShell() {
     fixedPlayer?.classList.toggle("is-compact", playerCompact);
     playerResize.setAttribute("aria-pressed", String(playerCompact));
     playerResize.setAttribute("aria-label", playerCompact ? "展开播放器" : "收起播放器");
+    if (!playerCompact) {
+      drawVisualizerFrame();
+    }
+  });
+
+  musicVolumeSlider?.addEventListener("input", () => {
+    if (!siteMusic) return;
+    setMusicVolume(Number(musicVolumeSlider.value) / 100);
+  });
+
+  drawVisualizerFrame();
+
+  // Initialize Ctrl+K Shittim Chest Command Palette with zero-reload SPA navigation
+  initCommandPalette({
+    toggleTheme: (el) => toggleThemeMode(el),
+    cycleGlass: cycleGlassMode,
+    toggleVfx: () => {
+      const next = !isVfxEnabled();
+      setVfxEnabled(next);
+      showToast(next ? "✨ 已开启全站蔚蓝光环点击粒子特效" : "已关闭全站点击光环粒子特效");
+    },
+    togglePeek: () => setPeekMode(!document.body.classList.contains("is-peek-mode")),
+    toggleMusic,
+    nextTrack: () => {
+      if (!tracks.length) return;
+      setMusicTrack((musicIndex + 1) % tracks.length);
+      playMusic();
+    },
+    toggleQuality: () => bgQualityButton?.click(),
+    navigate: (href: string) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    },
   });
 
   musicToggle?.addEventListener("click", () => {
@@ -1174,7 +1507,7 @@ function bootPersistentShell() {
 
     if (!(event.target instanceof Element)) return true;
     const blocked = event.target.closest(
-      "a, button, input, select, textarea, label, details, pre, code, table, .topbar, .glass-card, .post-card, .prose-surface, .toc-card, .fixed-player, .site-footer, .bgm-prompt-pill, .momotalk-box, .auth-modal-backdrop"
+      "a, button, input, select, textarea, label, details, pre, code, table, .topbar, .glass-card, .post-card, .prose-surface, .toc-card, .fixed-player, .site-footer, .bgm-prompt-pill, .momotalk-box, .auth-modal-backdrop, .cmdk-backdrop, .ba-lightbox, .bento-tile, .moment-card"
     );
     return !blocked;
   }

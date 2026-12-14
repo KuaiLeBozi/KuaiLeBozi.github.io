@@ -1,0 +1,103 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="蔚蓝档案风格 Logo & 博客封面生成器"
+  description="在线定制《蔚蓝档案》标志性蓝灰斜体光环 Logo 与 1200x630 沙勒战术风博客头图封面，支持透明 PNG 导出与一键应用到写博客工作台。"
+>
+  <section class="glass-card" data-logo-tool-root style="display:grid;gap:16px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+      <div>
+        <span class="eyebrow">SCHALE DESIGN LAB · 蔚蓝档案风 Logo / 封面工坊</span>
+        <h1 style="margin:6px 0 3px;font-size:clamp(1.45rem,2.6vw,2rem);color:var(--ink-strong);">
+          🎨 BA 风格光环 Logo & 博客封面生成器
+        </h1>
+        <p style="margin:0;color:var(--muted);font-size:0.88rem;">
+          自由调整左右双色字、光环准星偏移与 5 种背景主题，支持<strong>导出高清透明 PNG</strong>或<strong>一键用作博客文章头图</strong>！
+        </p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="studio-tool-btn" type="button" data-logo-preset="kuailebozi">💠 站点头图</button>
+        <button class="studio-tool-btn" type="button" data-logo-preset="transparent">✨ 透明经典 Logo</button>
+        <button class="studio-tool-btn" type="button" data-logo-preset="plana">🌙 普拉娜暗夜封面</button>
+      </div>
+    </div>
+
+    <div class="logo-studio-grid">
+      <div style="display:grid;gap:12px;min-width:0;">
+        <div class="logo-canvas-stage">
+          <canvas
+            id="baLogoCanvas"
+            class="logo-preview-canvas"
+            width="1200"
+            height="630"
+          ></canvas>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;">
+          <small style="color:var(--muted);">
+            画布输出分辨率：<code>1200 × 630 px</code>（完美适配博客头图与社交卡片）
+          </small>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="logoDownloadBtn" class="btn-primary" type="button">
+              ⬇ 下载高清 PNG
+            </button>
+            <button id="logoApplyCoverBtn" class="btn-pink" type="button" data-owner-only>
+              ✨ 一键应用到写博客封面
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="logo-controls-box">
+        <div class="studio-field">
+          <label for="logoLeftText">左半段文字（蔚蓝主题青色）</label>
+          <input id="logoLeftText" class="studio-input" type="text" value="Kuaile" />
+        </div>
+
+        <div class="studio-field">
+          <label for="logoRightText">右半段文字（深蓝 / 暗夜纯白）</label>
+          <input id="logoRightText" class="studio-input" type="text" value="Bozi" />
+        </div>
+
+        <div class="studio-field logo-controls-span2">
+          <label for="logoSubText">底部副标题胶囊（留空则隐藏）</label>
+          <input id="logoSubText" class="studio-input" type="text" value="TECH FUN · SCHALE PLAYGROUND" />
+        </div>
+
+        <div class="studio-field logo-controls-span2">
+          <label for="logoThemeSelect">画布模式 / 封面主题背景</label>
+          <select id="logoThemeSelect" class="studio-input">
+            <option value="schale">☀️ 沙勒晴空封面（浅蓝粉点阵）</option>
+            <option value="transparent">🏁 透明底 PNG（纯 Logo 贴纸）</option>
+            <option value="sunset">🌅 阿拜多斯暖霞封面</option>
+            <option value="millennium">🔷 千禧年科技蓝封面</option>
+            <option value="plana">🌙 普拉娜深空暗夜封面</option>
+          </select>
+        </div>
+
+        <div class="studio-field">
+          <label for="logoSizeRange">字号大小</label>
+          <input id="logoSizeRange" type="range" min="48" max="132" value="96" />
+        </div>
+
+        <div class="studio-field">
+          <label for="logoSkewRange">斜体倾角（Blue Archive 速度感）</label>
+          <input id="logoSkewRange" type="range" min="0" max="20" value="12" />
+        </div>
+
+        <div class="logo-controls-span2" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+          <div class="studio-field">
+            <label for="logoHaloXRange">光环水平微调 X</label>
+            <input id="logoHaloXRange" type="range" min="-260" max="260" value="0" />
+          </div>
+          <div class="studio-field">
+            <label for="logoHaloYRange">光环垂直微调 Y</label>
+            <input id="logoHaloYRange" type="range" min="-140" max="140" value="0" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

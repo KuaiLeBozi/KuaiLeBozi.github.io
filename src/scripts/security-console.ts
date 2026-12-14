@@ -109,29 +109,22 @@ export function initSecurityConsole(showToast: (msg: string) => void) {
         quarantineList.replaceChildren(
           ...pendingItems.map((item) => {
             const box = document.createElement("div");
-            box.style.padding = "10px 12px";
-            box.style.border = "1px solid var(--line)";
-            box.style.borderRadius = "10px";
-            box.style.background = "#fffdf7";
-            box.style.display = "grid";
-            box.style.gap = "6px";
+            box.className = "sec-quarantine-item";
 
             const top = document.createElement("div");
-            top.style.display = "flex";
-            top.style.justifyContent = "space-between";
-            top.style.fontSize = "0.8rem";
-            top.innerHTML = `<strong>@${item.nickname} (${item.fingerprint || "GUEST"})</strong><span>[${
-              item.status === "pending" ? "待审核" : "已隐藏"
-            }] · ${item.threadKey}</span>`;
+            top.className = "sec-quarantine-head";
+            const authorStrong = document.createElement("strong");
+            authorStrong.textContent = `@${item.nickname} (${item.fingerprint || "GUEST"})`;
+            const metaSpan = document.createElement("span");
+            metaSpan.textContent = `[${item.status === "pending" ? "待审核" : "已隐藏"}] · ${item.threadKey}`;
+            top.append(authorStrong, metaSpan);
 
             const body = document.createElement("p");
-            body.style.margin = "0";
-            body.style.fontSize = "0.86rem";
+            body.className = "sec-quarantine-body";
             body.textContent = item.content;
 
             const acts = document.createElement("div");
-            acts.style.display = "flex";
-            acts.style.gap = "8px";
+            acts.className = "sec-quarantine-actions";
 
             const okBtn = document.createElement("button");
             okBtn.type = "button";
@@ -149,8 +142,7 @@ export function initSecurityConsole(showToast: (msg: string) => void) {
 
             const rmBtn = document.createElement("button");
             rmBtn.type = "button";
-            rmBtn.className = "studio-tool-btn";
-            rmBtn.style.color = "#b91c1c";
+            rmBtn.className = "studio-tool-btn sec-quarantine-reject";
             rmBtn.textContent = "🗑 驳回删除";
             rmBtn.addEventListener("click", () => {
               const th = threads.find((t) => t.threadKey === item.threadKey);
@@ -182,9 +174,7 @@ export function initSecurityConsole(showToast: (msg: string) => void) {
           ...policy.bannedFingerprints.map((fp) => {
             const btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "tag-chip";
-            btn.style.background = "#fee2e2";
-            btn.style.color = "#991b1b";
+            btn.className = "tag-chip sec-ban-chip";
             btn.textContent = `🚫 ${fp} × 点击解封`;
             btn.addEventListener("click", () => {
               const p = loadSecurityPolicy();

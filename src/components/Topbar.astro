@@ -1,12 +1,43 @@
 ---
-import { SITE_META } from "../data/site";
 ---
 <header class="topbar" id="siteTopbar">
-  <a class="brand" href="/" aria-label="返回首页">
-    <span class="brand-symbol">K</span>
-    <span class="brand-text">
-      <strong>{SITE_META.brandName}</strong>
-      <small>{SITE_META.brandSubtitle}</small>
+  <a class="ba-brand-logo" href="/" aria-label="返回 KuaileBozi 首页">
+    <svg class="ba-halo-emblem" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <g class="ba-halo-spin">
+        <ellipse
+          cx="24"
+          cy="24"
+          rx="18"
+          ry="10"
+          transform="rotate(-26 24 24)"
+          stroke="var(--ba-cyan)"
+          stroke-width="2.4"
+          stroke-dasharray="28 6 12 6"
+        />
+        <ellipse
+          cx="24"
+          cy="24"
+          rx="14"
+          ry="7"
+          transform="rotate(24 24 24)"
+          stroke="var(--pink-accent)"
+          stroke-width="1.6"
+          opacity="0.85"
+        />
+      </g>
+      <circle cx="24" cy="24" r="6.5" fill="var(--ba-cyan)" fill-opacity="0.18" stroke="var(--ba-cyan)" stroke-width="1.8" />
+      <path d="M24 9V15M24 33V39M9 24H15M33 24H39" stroke="var(--ink-strong)" stroke-width="1.6" stroke-linecap="round" opacity="0.72" />
+      <circle cx="24" cy="24" r="2.6" fill="var(--ba-cyan)" />
+    </svg>
+
+    <span class="ba-brand-wordmark">
+      <strong class="ba-wordmark-title">
+        <span class="ba-word-cyan">Kuaile</span><span class="ba-word-ink">Bozi</span>
+      </strong>
+      <small class="ba-wordmark-sub">
+        <span class="ba-os-dot" aria-hidden="true"></span>
+        <span>SCHALE // PLAYGROUND</span>
+      </small>
     </span>
   </a>
 
@@ -14,8 +45,9 @@ import { SITE_META } from "../data/site";
     <nav class="nav-links" aria-label="主导航">
       <a class="nav-tab" href="/" data-nav-href="/" data-nav-match="exact">首页</a>
       <a class="nav-tab" href="/posts/" data-nav-href="/posts/" data-nav-match="prefix">文章</a>
-      <a class="nav-tab" href="/gacha/" data-nav-href="/gacha/" data-nav-match="prefix">💎 模拟抽卡</a>
-      <a class="nav-tab" href="/guestbook/" data-nav-href="/guestbook/" data-nav-match="prefix">💬 留言板</a>
+      <a class="nav-tab" href="/moments/" data-nav-href="/moments/" data-nav-match="prefix">✨ 碎碎念</a>
+      <a class="nav-tab" href="/gacha/" data-nav-href="/gacha/" data-nav-match="prefix">💎 抽卡</a>
+      <a class="nav-tab" href="/guestbook/" data-nav-href="/guestbook/" data-nav-match="prefix">💬 留言</a>
       <a class="nav-tab" href="/studio/" data-nav-href="/studio/" data-nav-match="prefix" data-owner-only>
         ✎ 写博客
       </a>
@@ -24,15 +56,36 @@ import { SITE_META } from "../data/site";
       </a>
     </nav>
 
-    <div class="topbar-tools" aria-label="账号、字体与画质控制">
+    <div class="topbar-tools" aria-label="终端搜索、主题与画面控制">
       <button
-        class="auth-pill-btn"
-        id="topbarAuthButton"
+        class="cmdk-trigger-btn"
+        id="cmdkOpenButton"
         type="button"
-        title="登录访客通行证或站长管理账号"
+        title="打开什亭之匣全局命令终端 (Ctrl + K)"
       >
-        <span id="topbarAuthLabel">🔐 登录</span>
+        <span>🔍</span>
+        <kbd>⌘K</kbd>
       </button>
+
+      <button
+        class="tool-btn theme-toggle-btn"
+        id="themeModeButton"
+        type="button"
+        aria-pressed="false"
+        title="切换「阿罗娜 · 昼」浅色 / 「普拉娜 · 夜」深色主题"
+      >
+        <span id="themeModeLabel">☀️ 阿罗娜</span>
+      </button>
+
+      <button
+        class="tool-btn"
+        id="glassModeButton"
+        type="button"
+        title="切换玻璃通透度（均衡 / 通透赏景 / 专注阅读）"
+      >
+        <span id="glassModeLabel">均衡</span>
+      </button>
+
       <button
         class="tool-btn"
         id="fontModeButton"
@@ -41,6 +94,7 @@ import { SITE_META } from "../data/site";
       >
         <span id="fontModeLabel">圆萌字</span>
       </button>
+
       <button
         class="tool-btn"
         id="peekModeButton"
@@ -50,6 +104,7 @@ import { SITE_META } from "../data/site";
       >
         <span>赏景</span>
       </button>
+
       <button
         class="tool-btn"
         id="bgQualityButton"
@@ -58,6 +113,15 @@ import { SITE_META } from "../data/site";
         title="切换动态背景贴图精度（2K 省流秒开 / 8K 超清原画）"
       >
         <span id="bgQualityLabel">2K</span>
+      </button>
+
+      <button
+        class="auth-pill-btn"
+        id="topbarAuthButton"
+        type="button"
+        title="登录访客通行证或站长管理账号"
+      >
+        <span id="topbarAuthLabel">🔐 登录</span>
       </button>
     </div>
   </div>

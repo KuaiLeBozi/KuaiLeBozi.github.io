@@ -48,7 +48,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <div class="sec-kpi-row">
         <div class="sec-kpi-card">
           <small>当前认证身份</small>
-          <strong id="secKpiIdentity" style="color:#b45309;">👑 KuaileBozi</strong>
+          <strong id="secKpiIdentity" class="sec-kpi-owner">👑 KuaileBozi</strong>
         </div>
         <div class="sec-kpi-card">
           <small>留言安全闸门模式</small>
@@ -60,7 +60,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
         <div class="sec-kpi-card">
           <small>累计安全拦截事件</small>
-          <strong id="secKpiBlockedCount" style="color:#dc2626;">0 次</strong>
+          <strong id="secKpiBlockedCount" class="sec-kpi-danger">0 次</strong>
         </div>
       </div>
     </section>
@@ -89,7 +89,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span><strong>开启「先审后发」隔离闸门</strong>（访客新留言需经站长批准后才对外公开）</span>
         </label>
 
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+        <div class="sec-number-grid">
           <div class="studio-field">
             <label for="secCooldown">发言冷却 (秒)</label>
             <input id="secCooldown" class="studio-input" type="number" min="0" max="300" value="15" />
@@ -134,13 +134,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
         <div style="display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line-soft);">
           <strong style="font-size:0.86rem;color:var(--blue-900);">🚫 已封禁通行证指纹黑名单：</strong>
-          <div style="display:flex;gap:8px;">
+          <div class="sec-ban-input-row">
             <input
               id="secBanInput"
               class="studio-input"
               type="text"
               placeholder="输入要封禁的通行证指纹（如 #8A3F1B）"
-              style="height:34px;font-size:0.84rem;"
+              style="height:34px;font-size:0.84rem;flex:1 1 180px;min-width:0;"
             />
             <button class="btn-danger" id="secAddBanBtn" type="button" style="white-space:nowrap;">
               添加封禁

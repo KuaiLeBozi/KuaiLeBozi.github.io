@@ -3,17 +3,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout
   title="阿罗娜募集模拟器 · 蔚蓝档案抽卡"
-  description="在什亭之匣平板上亲手签名！还原《蔚蓝档案》3% 彩光概率、十连保底、200 井招募点数兑换与学生图鉴收集的抽卡游乐场。"
+  description="在什亭之匣平板上亲手签名！还原《蔚蓝档案》高清学生立绘、3D 信封翻牌、金变彩惊喜、200 井保底与十连战报长图导出。"
 >
   <section class="glass-card gacha-wrap" data-gacha-root>
     <div class="gacha-header-bar">
       <div>
-        <span class="eyebrow">SCHALE RECRUITMENT SIMULATOR · 学生募集</span>
+        <span class="eyebrow">SCHALE RECRUITMENT SIMULATOR · 3D 信封实装版</span>
         <h1 style="margin:6px 0 3px;font-size:clamp(1.5rem,2.7vw,2.05rem);color:var(--ink-strong);">
           💠 阿罗娜的什亭之匣抽卡机
         </h1>
         <p style="margin:0;color:var(--muted);font-size:0.88rem;">
-          点击单抽或十连后，可以在阿罗娜递来的平板上<strong>亲手画个签名揭晓彩光</strong>！青辉石不够了随时点右侧免费补发～
+          签字后空投 <strong>3D 蓝/金/彩信封</strong>，支持逐张翻牌、15%「蓝变彩」惊喜与<strong>十连战报长图一键导出</strong>！
         </p>
       </div>
 
@@ -40,7 +40,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             🏖️ 特选募集：圣娅（泳装）UP！
           </strong>
           <small style="color:var(--muted);font-size:0.8rem;">
-            3★ 综合 3.0%（当期 UP 0.7%）· 十连第 10 发保底 ≥ 2★
+            3★ 综合 3.0%（当期 UP 0.7%）· 十连第 10 发保底 <span style="white-space:nowrap;">≥ 2★</span>
           </small>
         </div>
         <span class="banner-rate-badge">PICK UP</span>
@@ -61,14 +61,26 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
     <!-- Main Interactive Stage -->
     <div class="gacha-stage">
-      <!-- Arona Signature Tablet (shown when a pull is initiated) -->
+      <!-- 3★ SSR Celebration Cut-in Banner -->
+      <div class="gacha-cutin-banner" id="gachaCutinBanner" hidden>
+        <div style="text-align:left;">
+          <small style="letter-spacing:0.12em;opacity:0.9;font-family:var(--font-mono);">
+            ★ ★ ★ NEW STUDENT RECRUITED · 彩光降临 ★ ★ ★
+          </small>
+          <strong id="gachaCutinText" style="display:block;font-size:1.06rem;">
+            恭喜老师招募到三星学生！
+          </strong>
+        </div>
+      </div>
+
+      <!-- Arona Signature Tablet -->
       <div class="sign-stage" id="gachaSignStage" hidden>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong id="gachaOmenTitle" style="font-size:0.98rem;color:var(--blue-900);">
+          <strong id="gachaOmenTitle" style="font-size:0.96rem;color:var(--blue-900);">
             💠 阿罗娜递来了募集信封！请在下方签字确认
           </strong>
           <button class="studio-tool-btn" id="gachaFastRevealBtn" type="button">
-            ⚡ 直接揭晓
+            ⚡ 直接空投信封
           </button>
         </div>
 
@@ -78,18 +90,34 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
 
         <small style="color:var(--muted);font-size:0.78rem;">
-          用鼠标或手指在方框内划一笔签名即可自动开封！
+          用鼠标或手指在平板内划一笔签名即可空投信封！
         </small>
       </div>
 
-      <!-- Pull Result Cards Grid -->
+      <!-- Envelope Flip / Poster Action Bar -->
+      <div class="gacha-action-bar" id="gachaActionBar" hidden>
+        <span id="gachaFlipHint" style="font-size:0.84rem;color:var(--muted);">
+          点击任意信封单独翻牌，或点右侧一键全翻！
+        </span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn-pink" id="gachaFlipAllBtn" type="button" style="min-height:34px;font-size:0.84rem;">
+            ✨ 一键全部翻牌
+          </button>
+          <button class="btn-secondary" id="gachaExportPosterBtn" type="button" style="min-height:34px;font-size:0.84rem;" hidden>
+            📸 导出十连战报长图
+          </button>
+        </div>
+      </div>
+
+      <!-- Initial Empty Prompt -->
       <div id="gachaEmptyPrompt" style="padding:26px 12px;text-align:center;color:var(--muted);">
-        <div style="font-size:2.2rem;margin-bottom:6px;">✉️</div>
+        <div style="font-size:2.4rem;margin-bottom:6px;">✉️</div>
         <p style="margin:0;font-size:0.95rem;">
-          准备好了吗，老师？点击下方按钮开始今天的募集试试手气吧！
+          准备好了吗，老师？点击下方按钮开始今天的招募，看看阿罗娜今天会递来几封彩信封！
         </p>
       </div>
 
+      <!-- 3D Flipping Envelopes & HD Student Portrait Cards Grid -->
       <div class="gacha-results-grid" id="gachaResultsGrid" hidden></div>
 
       <!-- Pull Buttons -->

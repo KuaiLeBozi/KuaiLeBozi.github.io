@@ -12,6 +12,10 @@ import {
   recordAuditLog,
   touchSessionActivity,
 } from "./security";
+import {
+  generateQuickBlogCoverDataUrl,
+  PENDING_COVER_KEY,
+} from "./ba-logo-tool";
 
 const DRAFT_STORAGE_KEY = "kb_studio_autosave_v3";
 
@@ -221,6 +225,7 @@ export function initBlogStudio(
   const slugInput = document.getElementById("studioSlug") as HTMLInputElement | null;
   const coverInput = document.getElementById("studioCover") as HTMLInputElement | null;
   const coverFileInput = document.getElementById("studioCoverFile") as HTMLInputElement | null;
+  const genBaCoverBtn = document.getElementById("studioGenBaCoverBtn") as HTMLButtonElement | null;
   const dateInput = document.getElementById("studioDate") as HTMLInputElement | null;
   const featuredCheck = document.getElementById("studioFeatured") as HTMLInputElement | null;
   const draftCheck = document.getElementById("studioDraft") as HTMLInputElement | null;
@@ -440,6 +445,20 @@ export function initBlogStudio(
     }
   }
 
+  // Auto-apply cover exported from /tools/logo/ if present
+  try {
+    const pendingCover = localStorage.getItem(PENDING_COVER_KEY);
+    if (pendingCover && coverInput) {
+      coverInput.value = pendingCover;
+      localStorage.removeItem(PENDING_COVER_KEY);
+      updateLivePreview();
+      saveLocalDraft();
+      setStatus("✨ 已自动载入你在 BA 封面工坊中生成的定制封面！", "ok");
+    }
+  } catch {
+    // ignore
+  }
+
   // Helper to wrap or insert text around current selection without jumping page scroll
   function transformSelection(
     transformer: (selected: string) => { text: string; selectInner?: boolean }
@@ -534,6 +553,8 @@ export function initBlogStudio(
       '\n<div class="ba-callout">\n  <div class="ba-callout-title"><strong>💠 沙勒终端笔记</strong></div>\n  <div>在这里写下提示、总结或灵感批注...</div>\n</div>\n',
     "callout-pink":
       '\n<div class="ba-callout ba-callout-pink">\n  <div class="ba-callout-title"><strong>🌸 阿罗娜的小贴士</strong></div>\n  <div>在这里写下可爱的重点提醒或避坑指南～</div>\n</div>\n',
+    momotalk:
+      '\n:::momotalk 阿罗娜的技术小剧场\n阿罗娜: 老师，这一段原理听起来好酷！能用一句话解释吗？\n> 老师: 简单来说，就是把复杂逻辑拆成轻量级小模块，跑起来又快又稳！\n圣娅: 原来如此，一边喝茶一边读博客确实轻松多了～\n普拉娜: 系统监测正常。已记录至沙勒知识档案。\n:::\n',
     spoiler:
       '\n<details class="ba-spoiler">\n  <summary>🎁 点击展开隐藏彩蛋 / 详细推导</summary>\n  <p style="margin:8px 0 0;">这里是折叠起来的惊喜内容！</p>\n</details>\n',
     checklist: "\n- [x] 已完成的第一步\n- [ ] 待继续折腾的下一步\n",
@@ -717,7 +738,7 @@ export function initBlogStudio(
     showToast(urls.length > 1 ? `已插入 ${urls.length} 张图片画廊 ✨` : "图片已插入正文 ✨");
   }
 
-  // Cover File Upload
+  // Cover File Upload & Instant BA Tactical Cover Generator
   coverFileInput?.addEventListener("change", async () => {
     const file = coverFileInput.files?.[0];
     if (!file || !coverInput) return;
@@ -727,6 +748,17 @@ export function initBlogStudio(
     saveLocalDraft();
     showToast("文章封面头图已设置 ✨");
     coverFileInput.value = "";
+  });
+
+  genBaCoverBtn?.addEventListener("click", () => {
+    if (!coverInput) return;
+    const title = (titleInput?.value || "").trim() || "KuaileBozi Playground";
+    const cat = (categoryInput?.value || "").trim() || "技术乐趣";
+    const isPlana = document.body.dataset.theme === "plana";
+    coverInput.value = generateQuickBlogCoverDataUrl(title, cat, isPlana ? "plana" : "schale");
+    updateLivePreview();
+    saveLocalDraft();
+    showToast("🎨 已按当前标题一键生成蔚蓝档案风格头图封面！");
   });
 
   // Toolbar Multi-Image File Input

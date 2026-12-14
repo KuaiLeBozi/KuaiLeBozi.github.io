@@ -4,8 +4,22 @@
   border: 1.5px solid rgba(255, 143, 184, 0.52);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 14px 34px rgba(18, 72, 138, 0.12);
+  background: var(--surface-card);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow: var(--shadow-card);
+  pointer-events: auto;
+}
+
+.prose-surface .momotalk-box {
+  background: var(--surface-subtle);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.blog-shell > .momotalk-box {
+  margin-top: 0;
 }
 
 .momotalk-topbar {
@@ -68,6 +82,50 @@
   padding: 18px 20px 20px;
   display: grid;
   gap: 18px;
+}
+
+/* Guest Security Gate Banner */
+.momotalk-guest-gate {
+  padding: 14px 16px;
+  border: 1.5px dashed rgba(39, 168, 255, 0.65);
+  border-radius: 14px;
+  background: rgba(235, 247, 255, 0.88);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.momotalk-guest-gate-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-size: 0.88rem;
+  color: var(--ink-strong);
+}
+
+.momotalk-guest-gate-copy span {
+  color: var(--ink-body);
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+
+.momotalk-guest-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.momotalk-guest-gate-cta {
+  min-height: 34px;
+  font-size: 0.84rem;
+}
+
+.momotalk-guest-gate-cfg {
+  min-height: 34px;
+  font-size: 0.82rem;
 }
 
 /* Composer Form */
@@ -258,9 +316,38 @@
   padding: 12px 15px;
   border: 1px solid rgba(112, 198, 255, 0.36);
   border-radius: 4px var(--radius-md) var(--radius-md) var(--radius-md);
-  background: rgba(248, 252, 255, 0.92);
+  background: rgba(248, 252, 255, 0.86);
   display: grid;
   gap: 6px;
+}
+
+.momotalk-card.is-pending {
+  border-style: dashed;
+  border-color: #f59e0b;
+  background: #fffdf5;
+}
+
+.momotalk-pass-chip,
+.momotalk-status-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.momotalk-pass-chip {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.momotalk-status-badge.is-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.momotalk-status-badge.is-hidden {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .momotalk-meta {
@@ -345,6 +432,14 @@
   background: #ffe9f1;
 }
 
+.momotalk-act-approve {
+  color: #0d6838;
+}
+
+.momotalk-act-ban {
+  color: #b91c1c;
+}
+
 .momotalk-children {
   margin-top: 8px;
   padding-left: 12px;
@@ -363,8 +458,116 @@
   color: var(--blue-700);
 }
 
+/* Plana Dark Mode Contrast Overrides */
+body[data-theme="plana"] .momotalk-box {
+  border-color: rgba(244, 114, 182, 0.42);
+  background: var(--surface-card);
+}
+
+body[data-theme="plana"] .prose-surface .momotalk-box {
+  background: var(--surface-subtle);
+}
+
+body[data-theme="plana"] .momotalk-guest-gate {
+  border-color: rgba(56, 189, 248, 0.62);
+  background: rgba(14, 30, 58, 0.92);
+}
+
+body[data-theme="plana"] .momotalk-guest-gate-copy {
+  color: var(--ink-strong);
+}
+
+body[data-theme="plana"] .momotalk-guest-gate-copy span {
+  color: #cbe2ff;
+}
+
+body[data-theme="plana"] .momotalk-composer {
+  border-color: var(--line);
+  background: rgba(14, 29, 56, 0.88);
+}
+
+body[data-theme="plana"] .momotalk-reply-banner {
+  color: #e0f2fe;
+  background: rgba(18, 44, 82, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+}
+
+body[data-theme="plana"] .momotalk-reply-cancel {
+  color: #bae6fd;
+  background: rgba(12, 26, 52, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+}
+
+body[data-theme="plana"] .momotalk-card {
+  border-color: var(--line);
+  background: rgba(15, 29, 54, 0.90);
+}
+
+body[data-theme="plana"] .momotalk-card.is-pending {
+  border-color: rgba(251, 191, 36, 0.72);
+  background: rgba(54, 38, 12, 0.82);
+}
+
+body[data-theme="plana"] .momotalk-pass-chip {
+  background: rgba(14, 65, 112, 0.88);
+  color: #bae6fd;
+}
+
+body[data-theme="plana"] .momotalk-status-badge.is-pending {
+  background: rgba(120, 68, 14, 0.88);
+  color: #fde68a;
+}
+
+body[data-theme="plana"] .momotalk-status-badge.is-hidden {
+  background: rgba(127, 29, 29, 0.88);
+  color: #fecaca;
+}
+
+body[data-theme="plana"] .momotalk-mood-tag {
+  color: #fbcfe8;
+  background: rgba(98, 24, 58, 0.82);
+}
+
+body[data-theme="plana"] .mood-choice.is-selected,
+body[data-theme="plana"] .mood-choice:hover,
+body[data-theme="plana"] .kaomoji-btn:hover {
+  border-color: #f472b6;
+  color: #fbcfe8;
+  background: rgba(98, 24, 58, 0.82);
+}
+
+body[data-theme="plana"] .momotalk-act-btn {
+  color: #b7d2f2;
+}
+
+body[data-theme="plana"] .momotalk-act-btn:hover,
+body[data-theme="plana"] .momotalk-act-btn.is-liked {
+  color: #fbcfe8;
+  background: rgba(98, 24, 58, 0.75);
+}
+
+body[data-theme="plana"] .momotalk-act-approve {
+  color: #86efac;
+}
+
+body[data-theme="plana"] .momotalk-act-ban {
+  color: #fca5a5;
+}
+
 @media (max-width: 640px) {
   .momotalk-fields-row {
     grid-template-columns: 1fr;
+  }
+  .momotalk-guest-gate {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .momotalk-item {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .momotalk-avatar-bubble {
+    width: 36px;
+    height: 36px;
   }
 }

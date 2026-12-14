@@ -12,27 +12,58 @@ const sortedForHome = [...allPosts].sort((a, b) => {
 const tagCounts = collectTagCounts(allPosts);
 ---
 <BaseLayout>
-  <!-- Minimal, Airy KuaileBozi Greeting Strip (Zero Academic Resume Clutter!) -->
-  <section class="glass-card welcome-strip">
-    <div class="welcome-identity">
-      <img
-        class="welcome-avatar"
-        src={AUTHOR_PROFILE.avatar}
-        alt={AUTHOR_PROFILE.name}
-        width="54"
-        height="54"
-      />
-      <div class="welcome-text">
-        <h1>{AUTHOR_PROFILE.greeting}</h1>
-        <p>{AUTHOR_PROFILE.tagline}</p>
+  <!-- Airy Hero Stage: Keeps Swimsuit Seia Memorial Lobby Clearly Breathing + Playful Bento Tiles -->
+  <section class="hero-stage" aria-label="欢迎与快捷入口">
+    <div class="glass-card hero-floating-card">
+      <div class="welcome-identity">
+        <img
+          class="welcome-avatar"
+          src={AUTHOR_PROFILE.avatar}
+          alt={AUTHOR_PROFILE.name}
+          width="54"
+          height="54"
+        />
+        <div class="welcome-text">
+          <span class="panel-label" style="margin-bottom:2px;">SHITTIM CHEST // TECH FUN BLOG</span>
+          <h1>{AUTHOR_PROFILE.greeting}</h1>
+          <p>{AUTHOR_PROFILE.tagline}</p>
+        </div>
+      </div>
+
+      <div class="welcome-actions" style="margin-top:12px;">
+        <a class="btn-primary" href="/posts/" data-non-owner-only>📖 浏览文章</a>
+        <a class="btn-primary" href="/studio/" data-owner-only>✎ 写新博客</a>
+        <a class="btn-pink" href="/gacha/">💎 3D 十连抽卡</a>
+        <a class="btn-secondary" href="/tools/logo/">🎨 BA Logo / 封面工坊</a>
       </div>
     </div>
 
-    <div class="welcome-actions">
-      <a class="btn-primary" href="/posts/" data-non-owner-only>📖 浏览技术文章</a>
-      <a class="btn-primary" href="/studio/" data-owner-only>✎ 写一篇新博客</a>
-      <a class="btn-secondary" href="/security/" data-owner-only>🛡️ 安全管理台</a>
-      <a class="btn-pink" href="/gacha/">💎 阿罗娜十连抽卡</a>
+    <div class="hero-bento-mini">
+      <a class="bento-tile" href="/gacha/">
+        <small>RECRUITMENT · 3D</small>
+        <strong>💎 阿罗娜抽卡机</strong>
+        <span>高清立绘 · 3D信封 · 战报图</span>
+      </a>
+      <a class="bento-tile" href="/tools/logo/">
+        <small>DESIGN LAB</small>
+        <strong>🎨 BA 封面生成器</strong>
+        <span>双色斜体光环 · 透明 PNG</span>
+      </a>
+      <a class="bento-tile" href="/moments/">
+        <small>MOMENTS FEED</small>
+        <strong>✨ 基沃托斯碎碎念</strong>
+        <span>图文碎片动态 · 摸鱼灵感</span>
+      </a>
+      <button
+        class="bento-tile"
+        type="button"
+        id="homeOpenCmdkTile"
+        style="text-align:left;"
+      >
+        <small>TERMINAL · CTRL+K</small>
+        <strong>🔍 什亭之匣终端</strong>
+        <span>搜文章 · 切主题 · 控音乐</span>
+      </button>
     </div>
   </section>
 
@@ -42,7 +73,7 @@ const tagCounts = collectTagCounts(allPosts);
       <div class="glass-card" style="padding:13px 20px;">
         <div class="section-bar">
           <div>
-            <span class="panel-label">BLOG STREAM</span>
+            <span class="panel-label">BLOG STREAM // ARCHIVES</span>
             <h2>最新文章与技术折腾</h2>
           </div>
           <a class="section-more" href="/posts/">全部归档与搜索 →</a>
@@ -104,6 +135,9 @@ const tagCounts = collectTagCounts(allPosts);
           </a>
           <a class="btn-secondary" href="/security/" style="justify-content:flex-start;" data-owner-only>
             🛡️ 打开全站安全与留言闸门
+          </a>
+          <a class="btn-secondary" href="/moments/" style="justify-content:flex-start;">
+            ✨ 逛逛基沃托斯碎碎念动态
           </a>
           <a class="btn-secondary" href="/guestbook/" style="justify-content:flex-start;">
             💬 去 MomoTalk 留言板踩一脚

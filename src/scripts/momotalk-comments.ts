@@ -345,9 +345,7 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
     const card = document.createElement("div");
     card.className = "momotalk-card";
     if (item.status === "pending") {
-      card.style.borderStyle = "dashed";
-      card.style.borderColor = "#f59e0b";
-      card.style.background = "#fffdf5";
+      card.classList.add("is-pending");
     }
 
     const meta = document.createElement("div");
@@ -369,11 +367,7 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
       authorWrap.appendChild(badge);
     } else if (item.fingerprint && verifiedSigIds.has(item.id)) {
       const passChip = document.createElement("span");
-      passChip.style.padding = "1px 7px";
-      passChip.style.borderRadius = "999px";
-      passChip.style.fontSize = "0.68rem";
-      passChip.style.background = "#e0f2fe";
-      passChip.style.color = "#0369a1";
+      passChip.className = "momotalk-pass-chip";
       passChip.title = "ECDSA P-256 数字签名校验通过";
       passChip.textContent = `✓ 通行证 ${item.fingerprint}`;
       authorWrap.appendChild(passChip);
@@ -381,20 +375,12 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
 
     if (item.status === "pending") {
       const pend = document.createElement("span");
-      pend.style.padding = "1px 7px";
-      pend.style.borderRadius = "999px";
-      pend.style.fontSize = "0.68rem";
-      pend.style.background = "#fef3c7";
-      pend.style.color = "#92400e";
+      pend.className = "momotalk-status-badge is-pending";
       pend.textContent = "⏳ 待站长审核";
       authorWrap.appendChild(pend);
     } else if (item.status === "hidden") {
       const hid = document.createElement("span");
-      hid.style.padding = "1px 7px";
-      hid.style.borderRadius = "999px";
-      hid.style.fontSize = "0.68rem";
-      hid.style.background = "#fee2e2";
-      hid.style.color = "#991b1b";
+      hid.className = "momotalk-status-badge is-hidden";
       hid.textContent = "👁 已隐藏";
       authorWrap.appendChild(hid);
     }
@@ -460,8 +446,7 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
       if (item.status === "pending" || item.status === "hidden") {
         const approveBtn = document.createElement("button");
         approveBtn.type = "button";
-        approveBtn.className = "momotalk-act-btn";
-        approveBtn.style.color = "#0d6838";
+        approveBtn.className = "momotalk-act-btn momotalk-act-approve";
         approveBtn.textContent = "✓ 批准公开";
         approveBtn.addEventListener("click", () => {
           item.status = "approved";
@@ -489,8 +474,7 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
       if (item.fingerprint && !item.is_author && item.fingerprint !== "SYSTEM") {
         const banBtn = document.createElement("button");
         banBtn.type = "button";
-        banBtn.className = "momotalk-act-btn";
-        banBtn.style.color = "#b91c1c";
+        banBtn.className = "momotalk-act-btn momotalk-act-ban";
         banBtn.textContent = "🚫 封禁ID";
         banBtn.addEventListener("click", () => {
           const pol = loadSecurityPolicy();

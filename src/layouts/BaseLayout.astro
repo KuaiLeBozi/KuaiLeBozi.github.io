@@ -8,11 +8,13 @@ import "../styles/momotalk.css";
 import "../styles/studio.css";
 import "../styles/gacha.css";
 import "../styles/security.css";
+import "../styles/ba-v3.css";
 import LiveBackground from "../components/LiveBackground.astro";
 import EntryGate from "../components/EntryGate.astro";
 import FixedPlayer from "../components/FixedPlayer.astro";
 import Topbar from "../components/Topbar.astro";
 import AuthModal from "../components/AuthModal.astro";
+import CommandPalette from "../components/CommandPalette.astro";
 import { SITE_META } from "../data/site";
 
 export interface Props {
@@ -31,7 +33,7 @@ const cspPolicy = [
   "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://fontsapi.zeoseven.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob:",
-  "connect-src 'self' https://api.github.com https://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://fontsapi.zeoseven.com",
+  "connect-src 'self' https://api.github.com https://*.supabase.co https://schaledb.com https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://fontsapi.zeoseven.com",
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -84,7 +86,7 @@ const cspPolicy = [
 
     <ClientRouter />
   </head>
-  <body data-auth-role="guest">
+  <body data-auth-role="guest" data-theme="arona" data-glass="balanced" data-vfx-mode="on">
     <script is:inline>
       (() => {
         const path = window.location.pathname;
@@ -95,6 +97,18 @@ const cspPolicy = [
           const savedFont = localStorage.getItem("kb_font_mode");
           if (savedFont === "reading" || savedFont === "cute") {
             document.body.dataset.fontMode = savedFont;
+          }
+          const savedTheme = localStorage.getItem("kb_theme");
+          if (savedTheme === "plana" || savedTheme === "arona") {
+            document.body.dataset.theme = savedTheme;
+          }
+          const savedGlass = localStorage.getItem("kb_glass_mode");
+          if (savedGlass === "airy" || savedGlass === "balanced" || savedGlass === "solid") {
+            document.body.dataset.glass = savedGlass;
+          }
+          const savedVfx = localStorage.getItem("kb_vfx_mode");
+          if (savedVfx === "off" || savedVfx === "on") {
+            document.body.dataset.vfxMode = savedVfx;
           }
           const rawSession = JSON.parse(
             sessionStorage.getItem("kb_sec_session_v1") ||
@@ -118,10 +132,26 @@ const cspPolicy = [
       })();
     </script>
 
+    <!-- Persistent Ambient Layers (Never Detached Across Routes!) -->
     <LiveBackground />
+    <div class="plana-night-veil" id="planaNightVeil" aria-hidden="true"></div>
+    <div class="theme-reveal-overlay" id="themeRevealOverlay" aria-hidden="true"></div>
+    <canvas class="halo-vfx-canvas" id="haloVfxCanvas" aria-hidden="true"></canvas>
+    <div class="reading-progress-bar" id="readingProgressBar" aria-hidden="true"></div>
+
     <EntryGate />
     <FixedPlayer />
     <AuthModal />
+    <CommandPalette />
+
+    <!-- Global Image Lightbox -->
+    <div class="ba-lightbox" id="baLightbox" hidden role="dialog" aria-modal="true" aria-label="图片放大预览">
+      <button class="ba-lightbox-close" id="baLightboxClose" type="button" aria-label="关闭大图">✕</button>
+      <div class="ba-lightbox-inner">
+        <img class="ba-lightbox-img" id="baLightboxImg" alt="" />
+        <div class="ba-lightbox-cap" id="baLightboxCap"></div>
+      </div>
+    </div>
 
     <div class="site-frame" id="siteFrame">
       <Topbar />
@@ -130,8 +160,11 @@ const cspPolicy = [
         <slot />
 
         <footer class="site-footer">
-          <span>© 2026 KuaileBozi · Protected by Schale Security Gate</span>
+          <span>© 2026 KuaileBozi · Shittim Chest OS v3.0 · Protected by Schale Security Gate</span>
           <span>
+            <a href="/tools/logo/">🎨 BA Logo 生成器</a> ·
+            <a href="/moments/">✨ 碎碎念</a> ·
+            <a href="/gacha/">💎 模拟抽卡</a> ·
             <a href="/studio/" data-owner-only>✎ 写博客 · </a>
             <a href="/security/" data-owner-only>🛡️ 安全台 · </a>
             <button
@@ -143,7 +176,6 @@ const cspPolicy = [
               🔐 站长入口
             </button>
             <span data-non-owner-only> · </span>
-            <a href="/gacha/">💎 模拟抽卡</a> ·
             <a href="/rss.xml">RSS</a> ·
             <a href="https://github.com/KuaiLeBozi" target="_blank" rel="noreferrer">GitHub</a>
           </span>

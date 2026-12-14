@@ -24,6 +24,8 @@ body[data-auth-role="guest"] [data-auth-only] {
   border-radius: 999px;
   color: var(--blue-900);
   font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.9);
   transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
@@ -143,6 +145,31 @@ body[data-auth-role="owner"] .auth-pill-btn {
   gap: 8px;
 }
 
+.vault-unlock-title {
+  font-size: 0.86rem;
+  color: #92400e;
+}
+
+.vault-unlock-link {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: #b45309;
+  font-size: 0.75rem;
+  padding: 0;
+  text-align: left;
+}
+
+.vault-unlock-link:hover {
+  text-decoration: underline;
+}
+
+.auth-modal-error {
+  margin: 0;
+  color: #c81e51;
+  font-size: 0.82rem;
+}
+
 /* Protected Route Access Gate (403 Lock Screen for /studio/ and /security/) */
 .access-gate-card {
   padding: 36px 24px;
@@ -170,12 +197,18 @@ body[data-auth-role="owner"] .auth-pill-btn {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  min-width: 0;
+}
+
+.sec-grid > * {
+  min-width: 0;
 }
 
 .sec-kpi-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  min-width: 0;
 }
 
 .sec-kpi-card {
@@ -185,6 +218,7 @@ body[data-auth-role="owner"] .auth-pill-btn {
   background: rgba(255, 255, 255, 0.88);
   display: grid;
   gap: 4px;
+  min-width: 0;
 }
 
 .sec-kpi-card small {
@@ -195,6 +229,74 @@ body[data-auth-role="owner"] .auth-pill-btn {
 .sec-kpi-card strong {
   color: var(--ink-strong);
   font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.sec-kpi-owner {
+  color: #b45309 !important;
+}
+
+.sec-kpi-danger {
+  color: #dc2626 !important;
+}
+
+.sec-number-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sec-ban-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sec-quarantine-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffdf7;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sec-quarantine-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  font-size: 0.8rem;
+  color: var(--ink-strong);
+}
+
+.sec-quarantine-head span {
+  color: var(--muted);
+}
+
+.sec-quarantine-body {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-body);
+  overflow-wrap: anywhere;
+}
+
+.sec-quarantine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sec-quarantine-reject {
+  color: #b91c1c;
+}
+
+.sec-ban-chip {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: rgba(239, 68, 68, 0.45);
 }
 
 .audit-table-wrap {
@@ -235,8 +337,77 @@ body[data-auth-role="owner"] .auth-pill-btn {
   background: #fee2e2;
 }
 
+/* Plana Dark Mode Overrides */
+body[data-theme="plana"] .auth-tab-btn {
+  color: var(--ink);
+}
+
+body[data-theme="plana"] .auth-tab-btn.is-active {
+  color: #ffffff;
+}
+
+body[data-theme="plana"] .vault-unlock-title {
+  color: #fde68a;
+}
+
+body[data-theme="plana"] .vault-unlock-link {
+  color: #fcd34d;
+}
+
+body[data-theme="plana"] .auth-modal-error {
+  color: #fda4af;
+}
+
+body[data-theme="plana"] .access-gate-icon {
+  background: linear-gradient(135deg, rgba(84, 24, 58, 0.86), rgba(16, 46, 86, 0.90));
+}
+
+body[data-theme="plana"] .sec-kpi-owner {
+  color: #fcd34d !important;
+}
+
+body[data-theme="plana"] .sec-kpi-danger {
+  color: #fca5a5 !important;
+}
+
+body[data-theme="plana"] .sec-quarantine-item {
+  background: rgba(48, 35, 14, 0.78);
+  border-color: rgba(251, 191, 36, 0.50);
+}
+
+body[data-theme="plana"] .sec-quarantine-reject {
+  color: #fca5a5;
+}
+
+body[data-theme="plana"] .sec-ban-chip {
+  background: rgba(127, 29, 29, 0.85);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+body[data-theme="plana"] .audit-badge.level-info {
+  color: #bae6fd;
+  background: rgba(14, 65, 112, 0.88);
+}
+
+body[data-theme="plana"] .audit-badge.level-warn {
+  color: #fde68a;
+  background: rgba(120, 68, 14, 0.88);
+}
+
+body[data-theme="plana"] .audit-badge.level-block {
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.88);
+}
+
 @media (max-width: 860px) {
   .sec-grid { grid-template-columns: 1fr; }
   .sec-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .audit-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+@media (max-width: 640px) {
+  .sec-number-grid {
+    grid-template-columns: 1fr;
+  }
 }

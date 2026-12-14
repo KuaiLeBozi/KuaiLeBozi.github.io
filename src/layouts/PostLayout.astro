@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 import TableOfContents, { type HeadingItem } from "../components/TableOfContents.astro";
+import ArticleReactions from "../components/ArticleReactions.astro";
 import Comments from "../components/Comments.astro";
 import { BLOG_FONTS } from "../data/site";
 import { estimateReadingMinutes, formatDate, type PostEntry } from "../utils/posts";
@@ -56,6 +57,8 @@ const fontClass = fontOpt?.cssClass || "bf-round";
       <div class="prose-content">
         <slot />
       </div>
+
+      <ArticleReactions slug={post.id} />
 
       {(prevPost || nextPost) && (
         <nav class="post-nav-grid" aria-label="上下篇文章切换" data-pagefind-ignore>

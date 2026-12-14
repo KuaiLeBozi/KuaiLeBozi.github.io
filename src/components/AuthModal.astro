@@ -101,14 +101,14 @@ const avatars = [
       <div class="auth-pane" id="authOwnerPane" hidden>
         <!-- Encrypted Vault Fast Unlock -->
         <form class="vault-unlock-box" id="authVaultUnlockForm" hidden>
-          <strong style="font-size:0.86rem;color:#92400e;">🔐 检测到本地 AES-256-GCM 加密令牌保险箱</strong>
-          <div style="display:flex;gap:8px;">
+          <strong class="vault-unlock-title">🔐 检测到本地 AES-256-GCM 加密令牌保险箱</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input
               id="authVaultPassInput"
               class="studio-input"
               type="password"
               placeholder="输入你的保险箱口令快速解锁站长权限"
-              style="height:36px;"
+              style="height:36px;flex:1 1 180px;min-width:0;"
             />
             <button class="btn-primary" type="submit" style="white-space:nowrap;min-height:36px;">
               解锁
@@ -116,8 +116,8 @@ const avatars = [
           </div>
           <button
             id="authClearVaultBtn"
+            class="vault-unlock-link"
             type="button"
-            style="justify-self:start;border:0;background:none;color:#b45309;font-size:0.75rem;padding:0;"
           >
             忘记口令？清除加密保险箱重新使用 Token 登录
           </button>
@@ -170,7 +170,7 @@ const avatars = [
         </div>
       </div>
 
-      <p id="authModalError" style="margin:0;color:#c81e51;font-size:0.82rem;" hidden></p>
+      <p id="authModalError" class="auth-modal-error" hidden></p>
     </div>
   </div>
 </div>

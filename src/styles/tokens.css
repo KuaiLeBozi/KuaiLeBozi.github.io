@@ -8,7 +8,7 @@
 }
 
 :root {
-  /* Blue Archive Schale Palette */
+  /* Blue Archive Schale Palette — Arona (Daylight) Default */
   --blue-950: #082b64;
   --blue-900: #103a7d;
   --blue-800: #1454ad;
@@ -16,8 +16,10 @@
   --blue-500: #27a8ff;
   --blue-300: #8fdcff;
   --cyan-200: #bdf3ff;
-  --pink-accent: #ff8fb8;
+  --pink-accent: #ff7eb3;
   --yellow-accent: #ffe27a;
+  --ba-cyan: #128afa;
+  --ba-halo-glow: rgba(39, 168, 255, 0.42);
 
   /* Typography Ink (WCAG AA contrast over frosted glass) */
   --ink-strong: #10284e;
@@ -28,26 +30,31 @@
 
   /* Layered Glassmorphism Surfaces */
   --surface-topbar: rgba(247, 252, 255, 0.86);
-  --surface-card: rgba(250, 253, 255, 0.80);
+  --surface-card: rgba(250, 253, 255, 0.72);
   --surface-card-hover: rgba(255, 255, 255, 0.90);
-  --surface-prose: rgba(255, 255, 255, 0.91);
+  --surface-prose: rgba(255, 255, 255, 0.88);
   --surface-player: rgba(247, 252, 255, 0.90);
-  --surface-chip: rgba(233, 246, 255, 0.88);
+  --surface-chip: rgba(233, 246, 255, 0.86);
+  --surface-input: rgba(255, 255, 255, 0.94);
+  --surface-subtle: rgba(238, 248, 255, 0.76);
   --surface-code: #0b1930;
 
-  /* Borders & Shadows */
+  /* Borders, Tactical Grid & Shadows */
   --line: rgba(65, 178, 255, 0.46);
   --line-strong: rgba(39, 168, 255, 0.78);
   --line-soft: rgba(112, 198, 255, 0.30);
+  --dot-grid: rgba(39, 168, 255, 0.14);
+  --stripe-tint: rgba(39, 168, 255, 0.08);
   --shadow-card: 0 14px 34px rgba(12, 58, 118, 0.13);
   --shadow-float: 0 18px 42px rgba(10, 52, 110, 0.20);
+  --glass-blur: 10px;
 
-  /* Radii & Spacing (softer rounded corners to match cute rounded font!) */
+  /* Radii & Spacing */
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 20px;
-  --container-max: 1150px;
-  --mobile-player-clearance: 136px;
+  --container-max: 1320px;
+  --mobile-player-clearance: 132px;
 
   /* Cute & Comfortable Rounded Font Stacks */
   --font-cute: "Nunito", "寒蝉全圆体", "SchaleRoundLocal", "YouYuan", "幼圆",
@@ -57,6 +64,83 @@
   --font-sans: var(--font-cute);
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono",
     monospace;
+}
+
+/* ==========================================================================
+   Plana (Midnight Shittim Chest Dark Mode)
+   ========================================================================== */
+body[data-theme="plana"] {
+  --blue-950: #e8f4ff;
+  --blue-900: #d6ecff;
+  --blue-800: #9cd4ff;
+  --blue-700: #38bdf8;
+  --blue-500: #38bdf8;
+  --blue-300: #7dd3fc;
+  --cyan-200: #bae6fd;
+  --pink-accent: #f472b6;
+  --yellow-accent: #fde047;
+  --ba-cyan: #38bdf8;
+  --ba-halo-glow: rgba(56, 189, 248, 0.52);
+
+  --ink-strong: #f0f7ff;
+  --ink: #dcebff;
+  --ink-body: #c5dcf7;
+  --muted: #9eb9dc;
+  --muted-soft: #819ec6;
+
+  --surface-topbar: rgba(11, 20, 38, 0.84);
+  --surface-card: rgba(13, 24, 46, 0.70);
+  --surface-card-hover: rgba(18, 33, 62, 0.88);
+  --surface-prose: rgba(11, 20, 38, 0.86);
+  --surface-player: rgba(12, 23, 44, 0.92);
+  --surface-chip: rgba(24, 48, 86, 0.84);
+  --surface-input: rgba(16, 30, 56, 0.92);
+  --surface-subtle: rgba(19, 36, 68, 0.76);
+  --surface-code: #060e1d;
+
+  --line: rgba(82, 194, 255, 0.34);
+  --line-strong: rgba(108, 214, 255, 0.72);
+  --line-soft: rgba(92, 168, 235, 0.22);
+  --dot-grid: rgba(103, 232, 249, 0.13);
+  --stripe-tint: rgba(56, 189, 248, 0.08);
+  --shadow-card: 0 16px 38px rgba(2, 8, 22, 0.44);
+  --shadow-float: 0 20px 50px rgba(2, 8, 24, 0.58);
+  background: #071122;
+}
+
+/* ==========================================================================
+   3-Level Glass Clarity Modes (Airy / Balanced / Solid)
+   ========================================================================== */
+body[data-glass="airy"] {
+  --surface-topbar: rgba(247, 252, 255, 0.68);
+  --surface-card: rgba(250, 253, 255, 0.56);
+  --surface-card-hover: rgba(255, 255, 255, 0.78);
+  --surface-prose: rgba(255, 255, 255, 0.76);
+  --glass-blur: 10px;
+}
+
+body[data-theme="plana"][data-glass="airy"] {
+  --surface-topbar: rgba(11, 20, 38, 0.64);
+  --surface-card: rgba(13, 24, 46, 0.54);
+  --surface-card-hover: rgba(18, 33, 62, 0.76);
+  --surface-prose: rgba(11, 20, 38, 0.74);
+  --glass-blur: 10px;
+}
+
+body[data-glass="solid"] {
+  --surface-topbar: rgba(250, 253, 255, 0.95);
+  --surface-card: rgba(252, 254, 255, 0.93);
+  --surface-card-hover: rgba(255, 255, 255, 0.98);
+  --surface-prose: rgba(255, 255, 255, 0.97);
+  --glass-blur: 20px;
+}
+
+body[data-theme="plana"][data-glass="solid"] {
+  --surface-topbar: rgba(11, 20, 38, 0.95);
+  --surface-card: rgba(13, 24, 46, 0.93);
+  --surface-card-hover: rgba(18, 33, 62, 0.97);
+  --surface-prose: rgba(11, 20, 38, 0.97);
+  --glass-blur: 20px;
 }
 
 body[data-font-mode="reading"] {
@@ -88,6 +172,7 @@ body {
   background: #dff5ff;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: color 220ms ease, background-color 260ms ease;
 }
 
 /* Prevent heavy faux-bold smearing on cute rounded Chinese glyphs */
@@ -100,6 +185,7 @@ b,
 .nav-tab,
 .btn-primary,
 .btn-secondary,
+.btn-pink,
 .tool-btn {
   font-weight: 700 !important;
 }

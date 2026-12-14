@@ -52,21 +52,21 @@ const kaomojis = ["(≧▽≦)", "(｡•̀ᴗ-)✧", ">w<", "QwQ", "(つ✧ω�
   <div class="momotalk-body">
     <!-- Guest Security Gate Prompt (shown when policy requires Visitor Pass and user is Guest) -->
     <div
+      class="momotalk-guest-gate"
       data-mm-guest-gate
       hidden
-      style="padding:14px 16px;border:1.5px dashed rgba(39,168,255,0.65);border-radius:14px;background:rgba(235,247,255,0.86);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;"
     >
-      <div style="font-size:0.88rem;color:var(--ink);">
+      <div class="momotalk-guest-gate-copy">
         <strong>🛡️ 留言安全闸门已启用「通行证签名准入」</strong>
-        <span style="display:block;color:var(--muted);font-size:0.8rem;">
+        <span>
           免密码一键签发本地 ECDSA 数字通行证，即可获得专属防伪徽章并开启发言权限！
         </span>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-primary" type="button" data-open-auth-modal="visitor" style="min-height:34px;font-size:0.84rem;">
+      <div class="momotalk-guest-gate-actions">
+        <button class="btn-primary momotalk-guest-gate-cta" type="button" data-open-auth-modal="visitor">
           💠 一键领取访客通行证
         </button>
-        <a class="btn-secondary" href="/security/" data-owner-only style="min-height:34px;font-size:0.82rem;">
+        <a class="btn-secondary momotalk-guest-gate-cfg" href="/security/" data-owner-only>
           配置闸门
         </a>
       </div>
