@@ -47,11 +47,11 @@
   --container-max: 1320px;
   --mobile-player-clearance: 132px;
 
-  /* Cute & Comfortable Rounded Font Stacks (zero-latency system fallback + async webfont) */
-  --font-cute: "寒蝉全圆体", "SF Pro Rounded", "Hiragino Maru Gothic ProN", "YouYuan", "幼圆",
-    "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
-  --font-reading: "LXGW WenKai Screen", "LXGW WenKai", "寒蝉全圆体",
-    "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  /* Cute & Comfortable Rounded Font Stacks (macOS PingFang SC + Windows YouYuan; never Japanese Hiragino before PingFang SC!) */
+  --font-cute: "寒蝉全圆体", ui-rounded, "PingFang SC", "Hiragino Sans GB", "YouYuan", "幼圆",
+    "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-reading: "LXGW WenKai Screen", "LXGW WenKai", "寒蝉全圆体", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-sans: var(--font-cute);
   --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono",
     monospace;

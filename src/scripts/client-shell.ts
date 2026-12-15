@@ -1349,6 +1349,14 @@ function bootPersistentShell() {
 
   const liveBgStatusHint = document.getElementById("liveBgStatusHint");
 
+  function loadRoundUiFontAsync() {
+    injectAsyncStylesheet(
+      "zeoseven-round",
+      "https://fontsapi.zeoseven.com/3/main/result.css",
+      true
+    );
+  }
+
   function unlockEnterButton() {
     document.body.classList.add("is-live-ready");
     if (enterButton) {
@@ -1357,7 +1365,12 @@ function bootPersistentShell() {
     }
     if (enterButtonStatus) enterButtonStatus.textContent = "进入基沃托斯";
     if (liveBgStatusHint) liveBgStatusHint.textContent = "🏖️ 圣娅记忆大厅已就绪 ♪";
+    // Start loading the 28-chunk decorative rounded webfont only AFTER Spine2D finishes
+    loadRoundUiFontAsync();
   }
+
+  // Fallback: load rounded UI webfont after 1.8s even if background is still streaming
+  window.setTimeout(loadRoundUiFontAsync, 1800);
 
   // Handle ultra-fast cached iframe finishing before deferred shell script attaches message listener
   try {
@@ -1403,7 +1416,7 @@ function bootPersistentShell() {
     syncQualityUI();
     if (liveBackground?.dataset.src) {
       document.body.classList.remove("is-live-ready");
-      liveBackground.src = `${liveBackground.dataset.src}?quality=${bgQuality}&v=2026.12.4`;
+      liveBackground.src = `${liveBackground.dataset.src}?quality=${bgQuality}&v=2026.12.5`;
       showToast(
         bgQuality === "8k"
           ? "正在切换至 8K 超清原画（仅本次浏览生效，下次打开默认 2K）..."

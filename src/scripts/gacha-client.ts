@@ -232,25 +232,25 @@ async function exportRecruitmentPoster(
   ctx.fillRect(36, 24, 8, 84);
 
   ctx.fillStyle = "#7dd3fc";
-  ctx.font = '700 16px "Nunito", sans-serif';
+  ctx.font = '700 16px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
   ctx.fillText("SCHALE RECRUITMENT REPORT // 什亭之匣招募战报", 62, 54);
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = '800 28px "Nunito", "Microsoft YaHei", sans-serif';
+  ctx.font = '800 28px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
   ctx.fillText(bannerName, 62, 92);
 
   const ssrInBatch = batch.filter((b) => b.student.rarity === 3).length;
   const rate = state.totalPulls > 0 ? ((state.total3Stars / state.totalPulls) * 100).toFixed(2) : "0.00";
   ctx.textAlign = "right";
   ctx.fillStyle = ssrInBatch > 0 ? "#f9a8d4" : "#bae6fd";
-  ctx.font = '800 24px "Nunito", "Microsoft YaHei", sans-serif';
+  ctx.font = '800 24px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
   ctx.fillText(
     ssrInBatch > 0 ? `🌈 本次出彩 ×${ssrInBatch} !!` : "💙 蓝光保底 · 下次必出彩！",
     1058,
     64
   );
   ctx.fillStyle = "#cbd5e1";
-  ctx.font = '600 15px "Nunito", "Microsoft YaHei", sans-serif';
+  ctx.font = '600 15px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
   ctx.fillText(`累计 ${state.totalPulls} 抽 · 综合 3★ 率 ${rate}% · 招募点数 ${state.pity}/200`, 1058, 94);
   ctx.textAlign = "left";
 
@@ -342,11 +342,11 @@ async function exportRecruitmentPoster(
     ctx.fillText("★".repeat(r), x + cardW / 2, y + 230);
 
     ctx.fillStyle = "#0f294d";
-    ctx.font = '800 16px "Nunito", "Microsoft YaHei", sans-serif';
+    ctx.font = '800 16px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
     ctx.fillText(item.student.name, x + cardW / 2, y + 253);
 
     ctx.fillStyle = "#51698e";
-    ctx.font = '600 11.5px "Nunito", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 11.5px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
     ctx.fillText(item.student.academy, x + cardW / 2, y + 272);
     ctx.restore();
   });
@@ -543,6 +543,12 @@ export function initGachaSimulator(showToast: (msg: string) => void) {
 
     res.flipped = true;
     slot.classList.add("is-flipped");
+    // Drop out of 3D GPU transform layer after flip finishes so Safari/macOS renders crisp 2D Retina fonts
+    window.setTimeout(() => {
+      if (slot.isConnected && slot.classList.contains("is-flipped")) {
+        slot.classList.add("is-settled");
+      }
+    }, 560);
 
     const rect = slot.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;

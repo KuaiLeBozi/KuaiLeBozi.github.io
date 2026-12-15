@@ -2,13 +2,13 @@
    Multi-Font Authoring Classes (usable per-post OR inline on any text/block!)
    ========================================================================== */
 .bf-round {
-  font-family: "Nunito", "寒蝉全圆体", "SchaleRoundLocal", "YouYuan", sans-serif !important;
+  font-family: "寒蝉全圆体", ui-rounded, "PingFang SC", "Hiragino Sans GB", "YouYuan", "Microsoft YaHei UI", sans-serif !important;
 }
 .bf-wenkai {
-  font-family: "Nunito", "LXGW WenKai Screen", "LXGW WenKai", cursive, sans-serif !important;
+  font-family: "LXGW WenKai Screen", "LXGW WenKai", "PingFang SC", cursive, sans-serif !important;
 }
 .bf-kuaile {
-  font-family: "Nunito", "ZCOOL KuaiLe", "SchaleRoundLocal", cursive !important;
+  font-family: "ZCOOL KuaiLe", "PingFang SC", "YouYuan", cursive !important;
 }
 .bf-smiley {
   font-family: "Nunito", "smiley-sans", sans-serif !important;

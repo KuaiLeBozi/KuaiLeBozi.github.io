@@ -35,7 +35,7 @@ export const BLOG_FONTS: BlogFontOption[] = [
     id: "round",
     label: "圆萌大圆体（默认可爱）",
     cssClass: "bf-round",
-    stack: '"Nunito", "寒蝉全圆体", "SchaleRoundLocal", "YouYuan", sans-serif',
+    stack: '"寒蝉全圆体", ui-rounded, "PingFang SC", "Hiragino Sans GB", "YouYuan", sans-serif',
     sample: "圆润柔和的蔚蓝档案日常感",
   },
   {

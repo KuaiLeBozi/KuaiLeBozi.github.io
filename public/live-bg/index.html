@@ -4,29 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dynamic Background</title>
-    <link rel="stylesheet" href="./assets/live-background.css?v=2026.12.4" />
-    <link rel="modulepreload" href="./assets/live-background.js?v=2026.12.4" />
-    <link rel="preload" href="./loadJson.json" as="fetch" crossorigin="anonymous" />
+    <link rel="stylesheet" href="./assets/live-background.css?v=2026.12.5" />
+    <link rel="modulepreload" href="./assets/live-background.js?v=2026.12.5" />
     <script>
       (() => {
-        // Kick off parallel downloads of Spine2D assets immediately before JS finishes parsing
-        // Always default to 2k unless explicitly requested via URL ?quality=8k in current session
-        const p = new URLSearchParams(window.location.search).get("quality");
-        const q = p === "8k" ? "8k" : "2k";
-
-        const hints = [
-          { href: `./${q}/CH0295_home.atlas`, as: "fetch", crossOrigin: "anonymous" },
-          { href: `./${q}/CH0295_home.skel`, as: "fetch", crossOrigin: "anonymous" },
-          { href: `./${q}/CH0295_home.png`, as: "image" },
-          { href: `./${q}/CH0295_home_2.png`, as: "image" },
-        ];
-        for (const h of hints) {
-          const link = document.createElement("link");
-          link.rel = "preload";
-          link.href = h.href;
-          link.as = h.as;
-          if (h.crossOrigin) link.crossOrigin = h.crossOrigin;
-          document.head.appendChild(link);
+        // In 2K mode on high-DPR Retina screens (macOS 2x/3x), cap WebGL canvas DPR to 1.5
+        // so Safari/WebKit doesn't stall allocating a 7.7M-pixel backbuffer for 2048px textures.
+        // Switching to 8K keeps native full Retina DPR.
+        const q = new URLSearchParams(window.location.search).get("quality") === "8k" ? "8k" : "2k";
+        if (q === "2k" && (window.devicePixelRatio || 1) > 1.5) {
+          try {
+            Object.defineProperty(window, "devicePixelRatio", {
+              configurable: true,
+              get: () => 1.5,
+            });
+          } catch (_) {}
         }
       })();
     </script>
@@ -322,6 +314,6 @@
         }
       })();
     </script>
-    <script type="module" src="./assets/live-background.js?v=2026.12.4"></script>
+    <script type="module" src="./assets/live-background.js?v=2026.12.5"></script>
   </body>
 </html>
