@@ -1,5 +1,6 @@
 import { getCurrentSession } from "./security";
 import { isVfxEnabled } from "./halo-vfx";
+import { unlockAchievement } from "./achievements";
 
 interface InstantPostLite {
   slug: string;
@@ -22,6 +23,7 @@ function readLocalInstantPostsLite(): InstantPostLite[] {
 export interface CommandPaletteActions {
   toggleTheme: (originEl?: HTMLElement | null) => void;
   cycleGlass: () => void;
+  toggleLayout: () => void;
   toggleVfx: () => void;
   togglePeek: () => void;
   toggleMusic: () => void;
@@ -52,6 +54,7 @@ export function initCommandPalette(actions: CommandPaletteActions) {
 
   function buildStaticCommands(): PaletteEntry[] {
     const isPlana = document.body.dataset.theme === "plana";
+    const isLeftPeek = document.body.dataset.layout === "left-peek";
     const isOwner = getCurrentSession().role === "owner";
     const vfxOn = isVfxEnabled();
 
@@ -90,6 +93,46 @@ export function initCommandPalette(actions: CommandPaletteActions) {
       },
       {
         group: "页面导航 · NAVIGATION",
+        icon: "🎮",
+        title: "沙勒游乐场（圣娅语音盒 / 像素画板 / 成就墙）",
+        subtitle: "/playground/",
+        keywords: "playground voice pixel achievements 游乐场 语音 像素画板 成就",
+        run: () => actions.navigate("/playground/"),
+      },
+      {
+        group: "页面导航 · NAVIGATION",
+        icon: "🍅",
+        title: "沙勒专注自习室（番茄钟 + 0KB白噪音赚青辉石）",
+        subtitle: "/focus/",
+        keywords: "focus pomodoro study noise 番茄钟 自习 专注 白噪音 海浪 雨声",
+        run: () => actions.navigate("/focus/"),
+      },
+      {
+        group: "页面导航 · NAVIGATION",
+        icon: "🕹️",
+        title: "基沃托斯迷你电玩厅（蓝信封拦截战 / 2048合圣娅）",
+        subtitle: "/arcade/",
+        keywords: "arcade game 2048 envelope 游戏 电玩 蓝信封 2048",
+        run: () => actions.navigate("/arcade/"),
+      },
+      {
+        group: "页面导航 · NAVIGATION",
+        icon: "💬",
+        title: "MomoTalk 梗图与小剧场工坊（导出高清 PNG）",
+        subtitle: "/tools/momotalk/",
+        keywords: "momotalk yuzutalk skit meme 梗图 剧场 对话 生成器",
+        run: () => actions.navigate("/tools/momotalk/"),
+      },
+      {
+        group: "页面导航 · NAVIGATION",
+        icon: "🖥️",
+        title: "什亭之匣交互极客终端（neofetch / gacha / sudo）",
+        subtitle: "/terminal/",
+        keywords: "terminal cli shell neofetch sudo 终端 命令行 极客",
+        run: () => actions.navigate("/terminal/"),
+      },
+      {
+        group: "页面导航 · NAVIGATION",
         icon: "🎨",
         title: "蔚蓝档案风 Logo & 博客封面生成器",
         subtitle: "/tools/logo/",
@@ -111,6 +154,14 @@ export function initCommandPalette(actions: CommandPaletteActions) {
         subtitle: "Theme Switch",
         keywords: "theme dark light plana arona 暗黑 深色 浅色 阿罗娜 普拉娜 主题",
         run: () => actions.toggleTheme(openBtn),
+      },
+      {
+        group: "什亭之匣系统 · SYSTEM",
+        icon: "📐",
+        title: isLeftPeek ? "切换为「经典居中大视野」布局" : "切换为「左置赏景」非对称布局",
+        subtitle: isLeftPeek ? "当前：左置" : "当前：居中",
+        keywords: "layout center left peek 布局 居中 左置 赏景",
+        run: () => actions.toggleLayout(),
       },
       {
         group: "什亭之匣系统 · SYSTEM",
@@ -326,6 +377,9 @@ export function initCommandPalette(actions: CommandPaletteActions) {
 
   function openPalette() {
     if (!backdrop || !input) return;
+    if (document.body.dataset.theme === "plana") {
+      unlockAchievement("midnight_shittim");
+    }
     backdrop.hidden = false;
     input.value = "";
     refreshList("");

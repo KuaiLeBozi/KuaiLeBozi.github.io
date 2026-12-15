@@ -1,0 +1,148 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="沙勒专注自习室 · 番茄钟与白噪音"
+  description="与泳装圣娅一起专注学习：25/50/自定义番茄钟 + 纯 Web Audio 海浪/细雨/键盘白噪音混音器，完成专注直接赚取青辉石去抽卡！"
+>
+  <section class="glass-card pg-wrap" data-focus-root>
+    <div class="pg-head-bar">
+      <div>
+        <span class="eyebrow">SCHALE STUDY ROOM · 沙勒专注自习室</span>
+        <h1 class="pg-title">🍅 沙勒专注自习室</h1>
+        <p class="pg-subtitle">
+          配合泳装圣娅动态大厅与纯前端合成海浪 / 细雨白噪音安心写代码；每完成一轮番茄钟，直接向抽卡钱包空投青辉石！
+        </p>
+      </div>
+
+      <div class="pg-wallet-cluster">
+        <span class="pg-stat-pill" id="focusPyroxenePill">💎 24,000 青辉石</span>
+        <span class="pg-stat-pill is-pink" id="focusTodayPill">🍅 累计专注 0 轮</span>
+        <a class="btn-secondary" href="/playground/" style="min-height:36px;">← 游乐场</a>
+      </div>
+    </div>
+
+    <div class="focus-layout-grid">
+      <!-- Left: Circular Halo Pomodoro Dial -->
+      <div class="pg-panel focus-timer-panel">
+        <div class="focus-presets" role="group" aria-label="番茄钟时长预设">
+          <button type="button" class="pg-chip-btn is-active" data-focus-min="25" data-focus-reward="1200">
+            🍅 25 分钟 (+1,200 💎)
+          </button>
+          <button type="button" class="pg-chip-btn" data-focus-min="50" data-focus-reward="2400">
+            🔥 50 分钟 (+2,400 💎)
+          </button>
+          <button type="button" class="pg-chip-btn" data-focus-min="5" data-focus-reward="240">
+            🍵 5 分钟小憩 (+240 💎)
+          </button>
+          <button type="button" class="pg-chip-btn" data-focus-min="1" data-focus-reward="240">
+            ⚡ 1 分钟速通体验 (+240 💎)
+          </button>
+        </div>
+
+        <div class="focus-custom-row">
+          <input
+            id="focusTaskInput"
+            class="studio-input"
+            type="text"
+            placeholder="设定本轮专注目标（例如：写完一篇新博客 / 重构核心模块）"
+          />
+          <label class="focus-min-box" title="自定义分钟数">
+            <input id="focusCustomMin" type="number" min="1" max="120" value="25" />
+            <span>分</span>
+          </label>
+        </div>
+
+        <div class="focus-dial-wrap">
+          <svg class="focus-dial-svg" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <linearGradient id="focusHaloGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#27a8ff" />
+                <stop offset="55%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#ff7eb3" />
+              </linearGradient>
+            </defs>
+            <circle class="focus-dial-track" cx="110" cy="110" r="94" />
+            <circle
+              id="focusDialProgress"
+              class="focus-dial-progress"
+              cx="110"
+              cy="110"
+              r="94"
+              stroke="url(#focusHaloGrad)"
+            />
+          </svg>
+          <div class="focus-dial-center">
+            <span class="focus-dial-status" id="focusStateLabel">READY · 准备专注</span>
+            <strong class="focus-dial-time" id="focusTimeDisplay">25:00</strong>
+            <small class="focus-dial-reward" id="focusRewardHint">完成后奖励 +1,200 青辉石</small>
+          </div>
+        </div>
+
+        <div class="focus-actions">
+          <button id="focusStartBtn" class="btn-primary" type="button">▶ 开始专注</button>
+          <button id="focusPauseBtn" class="btn-secondary" type="button" hidden>⏸ 暂停</button>
+          <button id="focusResetBtn" class="btn-secondary" type="button">↺ 重置</button>
+          <a class="btn-pink" href="/gacha/">💎 去十连抽卡 →</a>
+        </div>
+      </div>
+
+      <!-- Right: 0 KB Pure Web Audio Ambient Mixer & Session Log -->
+      <div class="pg-panel focus-mixer-panel">
+        <div class="pg-panel-head">
+          <div>
+            <span class="panel-label">WEB AUDIO SYNTH // 0 KB 白噪音</span>
+            <h2 style="margin:2px 0 0;font-size:1.12rem;color:var(--ink-strong);">
+              🎧 沉浸环境音混音台
+            </h2>
+          </div>
+          <button id="focusMuteAllBtn" class="studio-tool-btn" type="button">🔇 全部静音</button>
+        </div>
+
+        <p style="margin:0;color:var(--muted);font-size:0.82rem;">
+          完全由浏览器 Web Audio API 实时波形合成，零音频流量消耗，可与右下角蔚蓝档案 OST 自由叠听～
+        </p>
+
+        <div class="focus-noise-list">
+          <div class="focus-noise-row">
+            <div class="focus-noise-meta">
+              <strong>🌊 圣娅海边浪声</strong>
+              <small>周期起伏的清凉海风与轻拍沙滩</small>
+            </div>
+            <input id="noiseOceanSlider" class="focus-noise-slider" type="range" min="0" max="100" value="0" />
+            <span class="focus-noise-val" id="noiseOceanVal">0%</span>
+          </div>
+
+          <div class="focus-noise-row">
+            <div class="focus-noise-meta">
+              <strong>🌧️ 基沃托斯窗外细雨</strong>
+              <small>粉红噪声滤波模拟柔和落雨</small>
+            </div>
+            <input id="noiseRainSlider" class="focus-noise-slider" type="range" min="0" max="100" value="0" />
+            <span class="focus-noise-val" id="noiseRainVal">0%</span>
+          </div>
+
+          <div class="focus-noise-row">
+            <div class="focus-noise-meta">
+              <strong>☕ 沙勒自习室暖流 & 轻敲键盘</strong>
+              <small>低频环境暖噪 + 随机清脆机械键音</small>
+            </div>
+            <input id="noiseDeskSlider" class="focus-noise-slider" type="range" min="0" max="100" value="0" />
+            <span class="focus-noise-val" id="noiseDeskVal">0%</span>
+          </div>
+        </div>
+
+        <div class="focus-preset-mixes">
+          <button type="button" class="studio-tool-btn" data-mix-preset="beach">🏖️ 海边微风预设</button>
+          <button type="button" class="studio-tool-btn" data-mix-preset="rainy">🌧️ 雨夜写代码预设</button>
+          <button type="button" class="studio-tool-btn" data-mix-preset="library">📚 深夜自习室预设</button>
+        </div>
+
+        <div class="focus-log-box">
+          <span class="panel-label">RECENT SESSIONS · 专注打卡记录</span>
+          <div id="focusLogList" class="focus-log-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

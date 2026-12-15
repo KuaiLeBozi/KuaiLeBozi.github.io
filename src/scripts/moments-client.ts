@@ -1,4 +1,53 @@
-import { getCurrentSession, recordAuditLog } from "./security";
+import { getCurrentSession, getOwnerGithubToken, recordAuditLog } from "./security";
+
+function utf8ToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function syncMomentsToGithub(
+  list: MomentItem[],
+  owner: string,
+  repo: string,
+  branch: string
+): Promise<boolean> {
+  const token = getOwnerGithubToken();
+  if (!token || !owner || !repo) return false;
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/public/data/moments.json`;
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  };
+  try {
+    let sha: string | undefined;
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+    if (getRes.ok) {
+      const data = (await getRes.json()) as { sha?: string };
+      sha = data.sha;
+    }
+    const cleanList = list.slice(0, 60).map((item) => ({
+      ...item,
+      // Keep cloud JSON lean: inline tiny data URLs only if under 90KB
+      images: (item.images || []).filter((src) => !src.startsWith("data:") || src.length < 95000),
+    }));
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        message: "chore(moments): sync kivotos moments feed",
+        content: utf8ToBase64(`${JSON.stringify(cleanList, null, 2)}\n`),
+        branch,
+        ...(sha ? { sha } : {}),
+      }),
+    });
+    return putRes.ok;
+  } catch {
+    return false;
+  }
+}
 
 export interface MomentItem {
   id: string;
@@ -116,6 +165,7 @@ export function initMomentsFeed(showToast: (msg: string) => void) {
 
   const listEl = document.getElementById("momentsList");
   const countBadge = document.getElementById("momentsCountBadge");
+  const syncBadge = document.getElementById("momentsSyncBadge");
   const form = document.getElementById("momentComposerForm") as HTMLFormElement | null;
   const textInput = document.getElementById("momentTextInput") as HTMLTextAreaElement | null;
   const moodSelect = document.getElementById("momentMoodSelect") as HTMLSelectElement | null;
@@ -123,9 +173,41 @@ export function initMomentsFeed(showToast: (msg: string) => void) {
   const imgInput = document.getElementById("momentImgInput") as HTMLInputElement | null;
   const previewRow = document.getElementById("momentUploadPreview");
 
+  const ghOwner = root.dataset.ghOwner || "KuaiLeBozi";
+  const ghRepo = root.dataset.ghRepo || "KuaiLeBozi.github.io";
+  const ghBranch = root.dataset.ghBranch || "main";
+
   let moments = loadMoments();
   const liked = loadLikedSet();
   let pendingImages: string[] = [];
+
+  function updateSyncBadge(statusText?: string) {
+    if (!syncBadge) return;
+    if (statusText) {
+      syncBadge.textContent = statusText;
+      return;
+    }
+    syncBadge.textContent = getOwnerGithubToken() ? "☁️ GitHub 云端同步就绪" : "💾 本地浏览器存储";
+  }
+
+  // Hydrate latest published moments from /data/moments.json (non-blocking)
+  fetch("/data/moments.json", { cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((cloud: unknown) => {
+      if (!Array.isArray(cloud) || cloud.length === 0) return;
+      const seen = new Set<string>();
+      const merged: MomentItem[] = [];
+      for (const item of [...(cloud as MomentItem[]), ...moments]) {
+        if (item && typeof item.id === "string" && !seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+      moments = merged;
+      saveMoments(moments);
+      renderMoments();
+    })
+    .catch(() => {});
 
   function renderUploadPreview() {
     if (!previewRow) return;
@@ -283,10 +365,15 @@ export function initMomentsFeed(showToast: (msg: string) => void) {
           delBtn.type = "button";
           delBtn.className = "studio-tool-btn";
           delBtn.textContent = "删除";
-          delBtn.addEventListener("click", () => {
+          delBtn.addEventListener("click", async () => {
             moments = moments.filter((item) => item.id !== m.id);
             saveMoments(moments);
             renderMoments();
+            if (getOwnerGithubToken()) {
+              updateSyncBadge("☁️ 正在同步删除...");
+              const ok = await syncMomentsToGithub(moments, ghOwner, ghRepo, ghBranch);
+              updateSyncBadge(ok ? "☁️ 云端已同步 ✓" : "💾 本地已删除（云端未同步）");
+            }
             showToast("已删除该条碎碎念");
           });
           actionsWrap.appendChild(delBtn);
@@ -324,7 +411,7 @@ export function initMomentsFeed(showToast: (msg: string) => void) {
     }
   });
 
-  form?.addEventListener("submit", (e) => {
+  form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (getCurrentSession().role !== "owner") {
       showToast("🔒 发布碎碎念需要站长管理员权限");
@@ -365,9 +452,21 @@ export function initMomentsFeed(showToast: (msg: string) => void) {
     pendingImages = [];
     renderUploadPreview();
     renderMoments();
-    showToast("✨ 新的基沃托斯碎碎念已发布上墙！");
+
+    if (getOwnerGithubToken()) {
+      updateSyncBadge("☁️ 同步至 GitHub...");
+      const ok = await syncMomentsToGithub(moments, ghOwner, ghRepo, ghBranch);
+      updateSyncBadge(ok ? "☁️ 云端已同步 ✓" : "💾 本地已发（云端同步失败）");
+      showToast(ok ? "☁️ 碎碎念已同步上线至 GitHub 仓库！" : "✨ 碎碎念已在本机上墙（云端同步稍后重试）");
+    } else {
+      showToast("✨ 新的基沃托斯碎碎念已发布上墙！");
+    }
   });
 
-  window.addEventListener("kb:auth-changed", renderMoments);
+  window.addEventListener("kb:auth-changed", () => {
+    updateSyncBadge();
+    renderMoments();
+  });
+  updateSyncBadge();
   renderMoments();
 }

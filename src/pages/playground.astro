@@ -1,0 +1,171 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="沙勒游乐场 · Playground & 成就馆"
+  description="KuaileBozi 的蔚蓝档案趣味工具与游戏大厅：专注自习室、电玩厅、MomoTalk 梗图工坊、极客终端、圣娅语音盒、像素光环画板与全站成就墙。"
+>
+  <div class="pg-stack" data-playground-root>
+    <!-- Hero Header & Portal Bento -->
+    <section class="glass-card pg-wrap">
+      <div class="pg-head-bar">
+        <div>
+          <span class="eyebrow">SCHALE PLAYGROUND // 沙勒综合游乐场</span>
+          <h1 class="pg-title">🎮 沙勒游乐场与趣味实验室</h1>
+          <p class="pg-subtitle">
+            写博客之余顺手拼装的各种好玩小工具与小游戏：在这里专注打卡、刷电玩高分、做梗图或破译彩蛋，都能赚取青辉石同步到抽卡机！
+          </p>
+        </div>
+
+        <div class="pg-wallet-cluster">
+          <span class="pg-stat-pill" id="pgPyroxenePill">💎 24,000 青辉石</span>
+          <span class="pg-stat-pill is-pink" id="pgAchCountPill">🏆 成就 0/8</span>
+        </div>
+      </div>
+
+      <div class="pg-portal-grid">
+        <a class="pg-portal-card" href="/focus/">
+          <span class="pg-portal-kicker">POMODORO + SYNTH NOISE</span>
+          <strong>🍅 沙勒专注自习室</strong>
+          <p>25/50/自定义番茄钟 + 0 KB 纯合成海浪 / 细雨 / 机械键盘白噪音，专注完成直接发青辉石！</p>
+          <span class="pg-portal-cta">进入自习室 →</span>
+        </a>
+
+        <a class="pg-portal-card" href="/arcade/">
+          <span class="pg-portal-kicker">MINI ARCADE · 2 GAMES</span>
+          <strong>🕹️ 基沃托斯迷你电玩厅</strong>
+          <p>「阿罗娜蓝信封拦截战」手速对决 +「2048 沙勒合卡大作战」一路合出 3★ 泳装圣娅！</p>
+          <span class="pg-portal-cta">投币开玩 →</span>
+        </a>
+
+        <a class="pg-portal-card" href="/tools/momotalk/">
+          <span class="pg-portal-kicker">YUZUTALK SKIT MAKER</span>
+          <strong>💬 MomoTalk 梗图工坊</strong>
+          <p>可视化编排学生对话、老师回复选项框与粉色羁绊卡片，一键导出 2× 高清 PNG 或 Markdown。</p>
+          <span class="pg-portal-cta">开始整活 →</span>
+        </a>
+
+        <a class="pg-portal-card" href="/terminal/">
+          <span class="pg-portal-kicker">SHITTIM CHEST CLI</span>
+          <strong>🖥️ 什亭之匣极客终端</strong>
+          <p>支持 neofetch、文章检索、命令行实弹抽卡、OST / 主题控制，还有 sudo 惊慌彩蛋！</p>
+          <span class="pg-portal-cta">连接终端 →</span>
+        </a>
+
+        <a class="pg-portal-card" href="/tools/logo/">
+          <span class="pg-portal-kicker">BRAND & COVER STUDIO</span>
+          <strong>🎨 BA Logo & 封面工坊</strong>
+          <p>斜体双色光环标志与 1200×630 博客头图生成器，支持透明 PNG 下载与一键回填发博台。</p>
+          <span class="pg-portal-cta">打开工坊 →</span>
+        </a>
+
+        <a class="pg-portal-card" href="/gacha/">
+          <span class="pg-portal-kicker">3D RECRUITMENT</span>
+          <strong>💎 阿罗娜 3D 模拟抽卡</strong>
+          <p>高清立绘、3D 翻牌信封、15% 蓝变彩惊喜反转，支持 200 井保底与战报长图导出。</p>
+          <span class="pg-portal-cta">立刻十连 →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Interactive Toys Split: Seia Voice Soundboard & 16x16 Pixel Halo Pad -->
+    <div class="pg-toys-grid">
+      <!-- Seia Memorial Lobby Voice Soundboard -->
+      <section class="glass-card pg-panel">
+        <div class="pg-panel-head">
+          <div>
+            <span class="panel-label">SEIA MEMORIAL LOBBY // 语音台词盒</span>
+            <h2 style="margin:2px 0 0;font-size:1.18rem;color:var(--ink-strong);">
+              🔊 泳装圣娅语音盒 (11 句原声)
+            </h2>
+          </div>
+          <button id="seiaRandomVoiceBtn" class="btn-pink" type="button" style="min-height:34px;padding:6px 14px;font-size:0.82rem;">
+            🎲 随机听一句
+          </button>
+        </div>
+
+        <p style="margin:0;color:var(--muted);font-size:0.82rem;">
+          点击任意台词即可直接播放圣娅记忆大厅原声并弹出字幕条（累计触发 3 次解锁「摸头大师」成就 ♪）。
+        </p>
+
+        <div id="seiaVoiceGrid" class="seia-voice-grid"></div>
+      </section>
+
+      <!-- 16x16 Pixel Halo Avatar Pad -->
+      <section class="glass-card pg-panel">
+        <div class="pg-panel-head">
+          <div>
+            <span class="panel-label">16×16 PIXEL HALO STUDIO</span>
+            <h2 style="margin:2px 0 0;font-size:1.18rem;color:var(--ink-strong);">
+              🎨 像素光环头像画板
+            </h2>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="pxClearBtn" class="studio-tool-btn" type="button">清空</button>
+            <button id="pxDownloadBtn" class="studio-tool-btn" type="button">⬇ PNG</button>
+          </div>
+        </div>
+
+        <p style="margin:0;color:var(--muted);font-size:0.82rem;">
+          点按或拖动画出你的专属 16×16 像素光环，一键设为你的 <strong>MomoTalk 留言板专属头像</strong>！
+        </p>
+
+        <div class="px-palette-row" id="pxPaletteRow"></div>
+
+        <div class="px-workspace">
+          <canvas
+            id="pxHaloCanvas"
+            class="px-canvas"
+            width="256"
+            height="256"
+            aria-label="16x16 像素光环画板"
+          ></canvas>
+
+          <div class="px-side-controls">
+            <div class="px-preview-card">
+              <img id="pxAvatarPreview" class="px-preview-img" alt="像素头像预览" width="56" height="56" />
+              <div>
+                <strong style="display:block;font-size:0.84rem;color:var(--ink-strong);">实时头像预览</strong>
+                <small id="pxAvatarStatus" style="color:var(--muted);font-size:0.74rem;">未应用到留言板</small>
+              </div>
+            </div>
+
+            <div class="px-presets">
+              <button type="button" class="studio-tool-btn" data-px-preset="halo">💠 沙勒光环</button>
+              <button type="button" class="studio-tool-btn" data-px-preset="crown">👑 圣娅彩冠</button>
+              <button type="button" class="studio-tool-btn" data-px-preset="plana">🌙 普拉娜星瞳</button>
+            </div>
+
+            <button id="pxApplyAvatarBtn" class="btn-primary" type="button" style="width:100%;">
+              ✨ 设为我的 MomoTalk 头像
+            </button>
+            <button id="pxResetAvatarBtn" class="studio-tool-btn" type="button" style="width:100%;">
+              恢复默认图标头像
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Site-Wide Achievements Wall -->
+    <section class="glass-card pg-wrap" id="achievements">
+      <div class="pg-head-bar">
+        <div>
+          <span class="eyebrow">SCHALE ACHIEVEMENT WALL · 沙勒成就与隐藏彩蛋</span>
+          <h2 style="margin:4px 0 2px;font-size:1.3rem;color:var(--ink-strong);">
+            🏆 全站成就图鉴
+          </h2>
+          <p style="margin:0;color:var(--muted);font-size:0.84rem;">
+            每个解锁的成就都会自动向你的抽卡钱包发放青辉石！偷偷提示：在任意页面键盘依次输入 <code>↑ ↑ ↓ ↓ ← → ← → B A</code> 有惊喜彩蛋 👀
+          </p>
+        </div>
+
+        <button id="pgTestRainBtn" class="btn-secondary" type="button" style="min-height:36px;">
+          🌈 预览彩信封雨
+        </button>
+      </div>
+
+      <div id="pgAchievementsGrid" class="pg-ach-grid"></div>
+    </section>
+  </div>
+</BaseLayout>

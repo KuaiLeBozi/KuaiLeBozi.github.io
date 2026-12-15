@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate, getPublishedPosts } from "../utils/posts";
+
+const posts = await getPublishedPosts();
+const terminalPosts = posts.map((p) => ({
+  slug: p.id,
+  title: p.data.title,
+  summary: p.data.summary,
+  date: formatDate(p.data.pubDate),
+  category: p.data.category,
+  tags: p.data.tags,
+  url: `/posts/${p.id}/`,
+}));
+---
+<BaseLayout
+  title="什亭之匣极客终端 · Shittim CLI"
+  description="输入 help、neofetch、ls、gacha 10、ost play、theme plana、rain 或 sudo rm -rf / 与 KuaileBozi 的蔚蓝档案极客终端互动！"
+>
+  <section
+    class="glass-card pg-wrap"
+    data-terminal-root
+    data-posts={JSON.stringify(terminalPosts)}
+  >
+    <div class="pg-head-bar">
+      <div>
+        <span class="eyebrow">SHITTIM CHEST OS // INTERACTIVE GEEK SHELL</span>
+        <h1 class="pg-title">🖥️ 什亭之匣交互终端</h1>
+        <p class="pg-subtitle">
+          直接敲命令逛博客、终端抽卡、切 OST、切换阿罗娜/普拉娜主题，甚至试试输入神秘指令 <code>sudo rm -rf /</code> 👀
+        </p>
+      </div>
+
+      <div class="pg-wallet-cluster">
+        <a class="btn-secondary" href="/playground/" style="min-height:36px;">← 游乐场</a>
+      </div>
+    </div>
+
+    <div class="term-quick-chips" aria-label="快捷指令">
+      <span style="font-size:0.78rem;color:var(--muted);">⚡ 一键试玩：</span>
+      <button type="button" class="studio-tool-btn" data-term-cmd="neofetch">neofetch</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="posts">posts</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="gacha 10">gacha 10</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="achievements">achievements</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="ost next">ost next</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="theme toggle">theme toggle</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="rain">rain</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="sudo rm -rf /">sudo rm -rf /</button>
+      <button type="button" class="studio-tool-btn" data-term-cmd="help">help</button>
+    </div>
+
+    <div class="shittim-terminal" id="shittimTerminalBox">
+      <div class="shittim-term-bar">
+        <span class="code-term-dots"><i></i><i></i><i></i></span>
+        <span class="shittim-term-title">sensei@shittim-chest:~ (arona-zsh v3.2)</span>
+        <button id="termClearBtn" type="button" class="code-copy-btn">clear</button>
+      </div>
+
+      <div id="termOutput" class="shittim-term-output" role="log" aria-live="polite"></div>
+
+      <form id="termForm" class="shittim-term-input-row" autocomplete="off">
+        <span class="term-prompt">sensei@schale:~$</span>
+        <input
+          id="termInput"
+          class="shittim-term-input"
+          type="text"
+          spellcheck="false"
+          autocapitalize="off"
+          placeholder="输入 help 查看全部命令，支持 ↑/↓ 历史与 Tab 补全..."
+          aria-label="什亭之匣命令行输入"
+        />
+      </form>
+    </div>
+  </section>
+</BaseLayout>

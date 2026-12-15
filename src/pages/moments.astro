@@ -1,11 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_META } from "../data/site";
 ---
 <BaseLayout
   title="基沃托斯碎碎念 · Moments"
   description="KuaileBozi 的轻量图文动态流：随时记录灵光乍现的技术脑洞、折腾截图与基沃托斯日常摸鱼瞬间。"
 >
-  <div data-moments-root style="display:grid;gap:16px;">
+  <div
+    data-moments-root
+    data-gh-owner={SITE_META.githubOwner}
+    data-gh-repo={SITE_META.githubRepo}
+    data-gh-branch={SITE_META.githubBranch}
+    style="display:grid;gap:16px;"
+  >
     <section class="glass-card">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
         <div>
@@ -18,7 +25,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </p>
         </div>
 
-        <span class="tag-chip" id="momentsCountBadge" style="font-size:0.82rem;">3 条动态</span>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span class="tag-chip" id="momentsSyncBadge" style="font-size:0.78rem;">💾 本地模式</span>
+          <span class="tag-chip" id="momentsCountBadge" style="font-size:0.82rem;">3 条动态</span>
+        </div>
       </div>
     </section>
 

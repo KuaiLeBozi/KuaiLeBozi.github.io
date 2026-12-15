@@ -1,0 +1,92 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="MomoTalk 梗图与小剧场工坊"
+  description="可视化创作蔚蓝档案 MomoTalk 对话梗图：支持高清学生头像、老师回复选项框、粉色羁绊剧情卡片，一键导出高清 PNG 或博客 :::momotalk 源码！"
+>
+  <section class="glass-card pg-wrap" data-momotalk-studio-root>
+    <div class="pg-head-bar">
+      <div>
+        <span class="eyebrow">MOMOTALK SKIT STUDIO · 梗图与小剧场工坊</span>
+        <h1 class="pg-title">💬 MomoTalk 梗图工坊</h1>
+        <p class="pg-subtitle">
+          像 Yuzutalk 一样编排学生对话、老师回复选项与粉色羁绊剧情条，支持一键导出高清 PNG 长图或复制为博客 <code>:::momotalk</code> 代码！
+        </p>
+      </div>
+
+      <div class="pg-wallet-cluster">
+        <button id="mtStudioExportPngBtn" class="btn-pink" type="button">📸 导出高清 PNG</button>
+        <button id="mtStudioCopyMdBtn" class="btn-primary" type="button">📋 复制 Markdown</button>
+        <a class="btn-secondary" href="/playground/" style="min-height:36px;">← 游乐场</a>
+      </div>
+    </div>
+
+    <!-- Preset Templates -->
+    <div class="mt-studio-presets">
+      <span style="font-size:0.8rem;color:var(--muted);">⚡ 快捷剧本模板：</span>
+      <button type="button" class="studio-tool-btn" data-mt-preset="arona_blue">💙 阿罗娜九蓝一金</button>
+      <button type="button" class="studio-tool-btn" data-mt-preset="seia_drive">🏖️ 圣娅海边兜风</button>
+      <button type="button" class="studio-tool-btn" data-mt-preset="debug_night">💻 凌晨三点修 Bug</button>
+      <button type="button" class="studio-tool-btn" id="mtStudioClearBtn">🗑 清空重写</button>
+    </div>
+
+    <div class="mt-studio-grid">
+      <!-- Left: Visual Phone Preview -->
+      <div class="mt-phone-stage">
+        <div class="mt-phone-frame">
+          <div class="mt-phone-topbar">
+            <span class="mt-phone-brand">💬 MomoTalk</span>
+            <strong id="mtPreviewHeaderTitle">阿罗娜的日常汇报</strong>
+            <span class="mt-phone-signal">5G 100%</span>
+          </div>
+          <div id="mtPreviewMessages" class="mt-phone-messages"></div>
+        </div>
+      </div>
+
+      <!-- Right: Visual Builder Controls -->
+      <div class="pg-panel mt-builder-panel">
+        <div class="mt-builder-field">
+          <label for="mtHeaderTitleInput">顶部剧场标题</label>
+          <input
+            id="mtHeaderTitleInput"
+            class="studio-input"
+            type="text"
+            value="阿罗娜的日常汇报"
+            placeholder="输入对话标题..."
+          />
+        </div>
+
+        <form id="mtAddMsgForm" class="mt-add-form">
+          <span class="panel-label">ADD MESSAGE · 添加对话气泡 / 羁绊剧情</span>
+          <div class="mt-add-row">
+            <select id="mtMsgKindSelect" class="studio-input" style="height:36px;">
+              <option value="student">◂ 学生发言（左侧带头像）</option>
+              <option value="sensei">▸ 老师回复（右侧蓝气泡）</option>
+              <option value="bond">💗 粉色羁绊剧情卡片</option>
+              <option value="reply">💬 老师回复选项框</option>
+            </select>
+
+            <select id="mtSpeakerSelect" class="studio-input" style="height:36px;"></select>
+          </div>
+
+          <textarea
+            id="mtMsgTextInput"
+            class="momotalk-textarea"
+            style="min-height:68px;"
+            placeholder="输入台词内容...（若是「老师回复选项框」，用换行分隔 2 个选项！）"
+          ></textarea>
+
+          <button class="btn-primary" type="submit" style="justify-self:start;">
+            + 添加到小剧场
+          </button>
+        </form>
+
+        <div class="mt-lines-manager">
+          <span class="panel-label">SCRIPT TIMELINE · 剧本序列（可排序/删除）</span>
+          <div id="mtScriptList" class="mt-script-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

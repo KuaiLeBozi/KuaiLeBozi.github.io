@@ -1,3 +1,5 @@
+import { unlockAchievement } from "./achievements";
+
 interface StudentDef {
   id: string;
   schaleId: number;
@@ -555,6 +557,7 @@ export function initGachaSimulator(showToast: (msg: string) => void) {
     const cy = rect.top + rect.height / 2;
 
     if (res.student.rarity === 3) {
+      unlockAchievement("gacha_ssr");
       if (!silent) playGachaSound("rainbow");
       window.dispatchEvent(
         new CustomEvent("kb:halo-burst", { detail: { x: cx, y: cy, kind: "rainbow" } })
@@ -929,6 +932,12 @@ export function initGachaSimulator(showToast: (msg: string) => void) {
     syncUI();
     showToast("已重置抽卡记录并重新发放 24,000 青辉石！");
   });
+
+  const onExternalPyroxene = () => {
+    state = loadState();
+    syncUI();
+  };
+  window.addEventListener("kb:pyroxene-changed", onExternalPyroxene);
 
   syncUI();
 }

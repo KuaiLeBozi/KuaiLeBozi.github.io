@@ -291,11 +291,17 @@ body.is-peek-mode .peek-restore-pill {
   display: none;
 }
 
-.bgm-prompt-pill:hover,
-body[data-theme="plana"] #bgmPromptPill.bgm-prompt-pill:hover {
+.bgm-prompt-pill:hover {
   color: #ffffff;
   border-color: var(--blue-700);
   background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  transform: translateY(-1px);
+}
+
+body[data-theme="plana"] #bgmPromptPill.bgm-prompt-pill:hover {
+  color: #ffffff;
+  border-color: #7dd3fc;
+  background: linear-gradient(135deg, #0369a1, #1d4ed8);
   transform: translateY(-1px);
 }
 
@@ -456,15 +462,21 @@ body[data-theme="plana"] #bgmPromptPill.bgm-prompt-pill:hover {
   pointer-events: none;
 }
 
-/* Desktop Asymmetric Left-Weighted Framing for Spine2D Seia Visibility (>= 1024px) */
+/* Desktop Balanced Centered Framing by Default (>= 1024px), with Optional Left-Peek Mode in Ctrl+K */
 @media (min-width: 1024px) {
   #blogShell.blog-shell {
-    width: min(720px, 56vw);
+    width: min(1140px, 100%);
     max-width: 100%;
+    margin-inline: auto;
+  }
+
+  body[data-layout="left-peek"] #blogShell.blog-shell {
+    width: min(720px, 56vw);
+    margin-left: 0;
     margin-right: auto;
   }
 
-  #blogShell.blog-shell:has([data-studio-root], [data-security-console-root]) {
+  body[data-layout="left-peek"] #blogShell.blog-shell:has([data-studio-root], [data-security-console-root]) {
     width: min(1120px, 100%);
   }
 }

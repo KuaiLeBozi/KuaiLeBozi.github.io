@@ -1,3 +1,4 @@
+import { getCustomPixelAvatar } from "./achievements";
 import {
   evaluateCommentSecurityGate,
   getCurrentSession,
@@ -329,7 +330,13 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
     const avatar = document.createElement("div");
     avatar.className = "momotalk-avatar-bubble";
     avatar.style.background = item.avatar_bg || "#dff3ff";
-    if (item.qq && /^\d{5,12}$/.test(item.qq)) {
+    if (item.avatar_icon && item.avatar_icon.startsWith("data:image/")) {
+      const img = document.createElement("img");
+      img.src = item.avatar_icon;
+      img.alt = item.nickname;
+      img.style.imageRendering = "pixelated";
+      avatar.appendChild(img);
+    } else if (item.qq && /^\d{5,12}$/.test(item.qq)) {
       const img = document.createElement("img");
       img.src = `https://q1.qlogo.cn/g?b=qq&nk=${encodeURIComponent(item.qq)}&s=100`;
       img.alt = item.nickname;
@@ -592,14 +599,15 @@ export function initMomoTalkComments(showToast: (msg: string) => void) {
         }
       }
 
+      const customPixel = getCustomPixelAvatar();
       const newItem: MomoComment = {
         id,
         thread_key: threadKey,
         parent_id: replyParentId,
         nickname,
         qq: /^\d{5,12}$/.test(qq) ? qq : "",
-        avatar_icon: session.role === "owner" ? "👑" : selectedIcon,
-        avatar_bg: session.role === "owner" ? "#fff3c4" : selectedBg,
+        avatar_icon: session.role === "owner" ? "👑" : customPixel || selectedIcon,
+        avatar_bg: session.role === "owner" ? "#fff3c4" : customPixel ? "#0b1930" : selectedBg,
         mood: selectedMood,
         content,
         likes: 0,

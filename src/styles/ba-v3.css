@@ -673,7 +673,37 @@ body[data-theme="plana"] .visualizer-wrap {
 }
 
 .fixed-player:not(.is-compact) {
-  width: min(324px, calc(100vw - 28px));
+  width: min(334px, calc(100vw - 28px));
+}
+
+.music-progress-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 6px;
+}
+
+.music-time-label {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.music-progress-slider {
+  width: 100%;
+  accent-color: var(--pink-accent);
+  height: 4px;
+  cursor: pointer;
+}
+
+.music-controls {
+  grid-template-columns: 28px minmax(0, 1fr) 28px 28px !important;
+}
+
+.music-mode-btn {
+  font-size: 0.78rem !important;
 }
 
 .music-volume-row {
@@ -784,6 +814,12 @@ body[data-theme="plana"] .visualizer-wrap {
   grid-template-columns: 1fr;
   gap: 18px;
   align-items: start;
+}
+
+@media (min-width: 1024px) {
+  body:not([data-layout="left-peek"]) .logo-studio-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  }
 }
 
 .logo-studio-grid > * {
@@ -1155,9 +1191,9 @@ body[data-theme="plana"] .bgm-prompt-pill {
 body[data-theme="plana"] .btn-secondary:hover,
 body[data-theme="plana"] .tool-btn:hover,
 body[data-theme="plana"] .tool-btn[aria-pressed="true"] {
-  border-color: var(--line-strong);
+  border-color: #7dd3fc;
   color: #ffffff;
-  background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  background: linear-gradient(135deg, #0369a1, #1d4ed8);
 }
 
 body[data-theme="plana"] .music-volume-badge {

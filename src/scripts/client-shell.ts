@@ -1,6 +1,7 @@
 import { initMomoTalkComments } from "./momotalk-comments";
 import { bootHaloClickVfx, isVfxEnabled, setVfxEnabled } from "./halo-vfx";
 import { initCommandPalette } from "./command-palette";
+import { bootSiteEasterEggs, recordHeadpatInteraction } from "./achievements";
 import {
   clearOwnerVault,
   getCurrentSession,
@@ -122,10 +123,16 @@ function syncActiveNav() {
   tabs.forEach((tab) => {
     const href = tab.dataset.navHref || "/";
     const mode = tab.dataset.navMatch || "prefix";
+    const multiPrefixes = (tab.dataset.navPrefixes || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     const active =
-      mode === "exact"
-        ? path === "/" || path === "/index.html"
-        : path === href || path.startsWith(href);
+      multiPrefixes.length > 0
+        ? multiPrefixes.some((p) => path === p || path.startsWith(p))
+        : mode === "exact"
+          ? path === "/" || path === "/index.html"
+          : path === href || path.startsWith(href);
     tab.classList.toggle("is-active", active);
     if (active) {
       tab.setAttribute("aria-current", "page");
@@ -957,6 +964,21 @@ function onPageHydrate() {
   if (document.querySelector("#blogShell [data-moments-root]")) {
     import("./moments-client").then((m) => m.initMomentsFeed(showToast));
   }
+  if (document.querySelector("#blogShell [data-focus-root]")) {
+    import("./focus-client").then((m) => m.initFocusStudyRoom(showToast));
+  }
+  if (document.querySelector("#blogShell [data-arcade-root]")) {
+    import("./arcade-client").then((m) => m.initKivotosArcade(showToast));
+  }
+  if (document.querySelector("#blogShell [data-momotalk-studio-root]")) {
+    import("./momotalk-studio").then((m) => m.initMomoTalkStudio(showToast));
+  }
+  if (document.querySelector("#blogShell [data-terminal-root]")) {
+    import("./terminal-client").then((m) => m.initShittimTerminal(showToast));
+  }
+  if (document.querySelector("#blogShell [data-playground-root]")) {
+    import("./playground-toys").then((m) => m.initPlaygroundHub(showToast));
+  }
   initCopyChannels();
 }
 
@@ -1013,6 +1035,7 @@ function bootPersistentShell() {
   initGlobalAuthModal();
   initGlobalLightbox();
   bootHaloClickVfx();
+  bootSiteEasterEggs(showToast);
   window.addEventListener("scroll", updateReadingProgressBar, { passive: true });
 
   // 2. Shell DOM references
@@ -1043,6 +1066,10 @@ function bootPersistentShell() {
   const musicPrev = document.getElementById("musicPrev") as HTMLButtonElement | null;
   const musicNext = document.getElementById("musicNext") as HTMLButtonElement | null;
   const musicSelect = document.getElementById("musicSelect") as HTMLSelectElement | null;
+  const musicModeBtn = document.getElementById("musicModeBtn") as HTMLButtonElement | null;
+  const musicProgressSlider = document.getElementById("musicProgressSlider") as HTMLInputElement | null;
+  const musicCurrentTime = document.getElementById("musicCurrentTime");
+  const musicDurationTime = document.getElementById("musicDurationTime");
   const musicVolumeDown = document.getElementById("musicVolumeDown") as HTMLButtonElement | null;
   const musicVolumeUp = document.getElementById("musicVolumeUp") as HTMLButtonElement | null;
   const musicVolumeSlider = document.getElementById("musicVolumeSlider") as HTMLInputElement | null;
@@ -1057,11 +1084,14 @@ function bootPersistentShell() {
   let musicIndex = 0;
   let musicReady = false;
   let musicPlaying = false;
+  let musicPlayMode: "order" | "single" | "shuffle" = "order";
+  let seekingProgress = false;
   let playerCompact = true;
   let bgQuality = "2k";
   let fontMode: "cute" | "reading" = "cute";
   let themeMode: "arona" | "plana" = "arona";
   let glassMode: "balanced" | "airy" | "solid" = "balanced";
+  let layoutMode: "centered" | "left-peek" = "centered";
 
   fixedPlayer?.classList.toggle("is-compact", playerCompact);
   playerResize?.setAttribute("aria-pressed", String(playerCompact));
@@ -1077,6 +1107,10 @@ function bootPersistentShell() {
     const storedGlass = localStorage.getItem("kb_glass_mode");
     if (storedGlass === "airy" || storedGlass === "balanced" || storedGlass === "solid") {
       glassMode = storedGlass;
+    }
+    const storedLayout = localStorage.getItem("kb_layout_mode");
+    if (storedLayout === "left-peek" || storedLayout === "centered") {
+      layoutMode = storedLayout;
     }
   } catch {
     // ignore
@@ -1161,10 +1195,31 @@ function bootPersistentShell() {
     }
   }
 
+  function syncLayoutUI() {
+    document.body.dataset.layout = layoutMode;
+  }
+
+  function toggleLayoutMode() {
+    layoutMode = layoutMode === "centered" ? "left-peek" : "centered";
+    try {
+      localStorage.setItem("kb_layout_mode", layoutMode);
+    } catch {
+      // ignore
+    }
+    syncLayoutUI();
+    playSchaleTapChime();
+    showToast(
+      layoutMode === "centered"
+        ? "📐 已切换为「经典居中大视野」布局"
+        : "📐 已切换为「左置赏景」布局（右侧留出更多空间欣赏圣娅）"
+    );
+  }
+
   syncThemeUI();
   syncGlassUI();
   syncQualityUI();
   syncFontUI();
+  syncLayoutUI();
 
   themeModeButton?.addEventListener("click", () => toggleThemeMode(themeModeButton));
   glassModeButton?.addEventListener("click", cycleGlassMode);
@@ -1434,7 +1489,7 @@ function bootPersistentShell() {
 
   fixedPlayer?.addEventListener("pointerdown", (e) => {
     const target = e.target as Element | null;
-    if (target?.closest(".player-resize, .music-toggle, .music-control, .music-select, .music-volume-slider")) return;
+    if (target?.closest(".player-resize, .music-toggle, .music-control, .music-select, .music-volume-slider, .music-progress-slider")) return;
     const rect = fixedPlayer.getBoundingClientRect();
     dragging = true;
     moved = false;
@@ -1506,10 +1561,75 @@ function bootPersistentShell() {
 
   drawVisualizerFrame();
 
+  function formatAudioTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return "00:00";
+    const s = Math.floor(sec);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function syncPlayModeUI() {
+    if (!musicModeBtn) return;
+    if (musicPlayMode === "single") {
+      musicModeBtn.textContent = "🔂";
+      musicModeBtn.setAttribute("aria-label", "播放模式：单曲循环");
+    } else if (musicPlayMode === "shuffle") {
+      musicModeBtn.textContent = "🔀";
+      musicModeBtn.setAttribute("aria-label", "播放模式：随机播放");
+    } else {
+      musicModeBtn.textContent = "🔁";
+      musicModeBtn.setAttribute("aria-label", "播放模式：列表循环");
+    }
+  }
+  syncPlayModeUI();
+
+  musicModeBtn?.addEventListener("click", () => {
+    musicPlayMode =
+      musicPlayMode === "order" ? "single" : musicPlayMode === "single" ? "shuffle" : "order";
+    syncPlayModeUI();
+    showToast(
+      musicPlayMode === "single"
+        ? "🔂 播放器模式：单曲循环"
+        : musicPlayMode === "shuffle"
+          ? "🔀 播放器模式：随机播放"
+          : "🔁 播放器模式：列表循环"
+    );
+  });
+
+  musicProgressSlider?.addEventListener("pointerdown", () => {
+    seekingProgress = true;
+  });
+  musicProgressSlider?.addEventListener("input", () => {
+    if (!siteMusic || !Number.isFinite(siteMusic.duration) || siteMusic.duration <= 0) return;
+    const pct = Number(musicProgressSlider.value) / 1000;
+    if (musicCurrentTime) musicCurrentTime.textContent = formatAudioTime(pct * siteMusic.duration);
+  });
+  musicProgressSlider?.addEventListener("change", () => {
+    seekingProgress = false;
+    if (!siteMusic || !Number.isFinite(siteMusic.duration) || siteMusic.duration <= 0) return;
+    siteMusic.currentTime = (Number(musicProgressSlider.value) / 1000) * siteMusic.duration;
+  });
+
+  siteMusic?.addEventListener("loadedmetadata", () => {
+    if (musicDurationTime && siteMusic) {
+      musicDurationTime.textContent = formatAudioTime(siteMusic.duration);
+    }
+  });
+  siteMusic?.addEventListener("timeupdate", () => {
+    if (!siteMusic || seekingProgress) return;
+    if (musicCurrentTime) musicCurrentTime.textContent = formatAudioTime(siteMusic.currentTime);
+    if (Number.isFinite(siteMusic.duration) && siteMusic.duration > 0) {
+      if (musicDurationTime) musicDurationTime.textContent = formatAudioTime(siteMusic.duration);
+      if (musicProgressSlider) {
+        musicProgressSlider.value = String(Math.round((siteMusic.currentTime / siteMusic.duration) * 1000));
+      }
+    }
+  });
+
   // Initialize Ctrl+K Shittim Chest Command Palette with zero-reload SPA navigation
   initCommandPalette({
     toggleTheme: (el) => toggleThemeMode(el),
     cycleGlass: cycleGlassMode,
+    toggleLayout: toggleLayoutMode,
     toggleVfx: () => {
       const next = !isVfxEnabled();
       setVfxEnabled(next);
@@ -1572,6 +1692,20 @@ function bootPersistentShell() {
 
   siteMusic?.addEventListener("ended", () => {
     if (!tracks.length) return;
+    if (musicPlayMode === "single") {
+      siteMusic.currentTime = 0;
+      playMusic();
+      return;
+    }
+    if (musicPlayMode === "shuffle" && tracks.length > 1) {
+      let pick = musicIndex;
+      while (pick === musicIndex) {
+        pick = Math.floor(Math.random() * tracks.length);
+      }
+      setMusicTrack(pick);
+      playMusic();
+      return;
+    }
     setMusicTrack((musicIndex + 1) % tracks.length);
     playMusic();
   });
@@ -1663,6 +1797,7 @@ function bootPersistentShell() {
         siteVoice.volume = clamp(Number(event.data.volume) || 0.88, 0, 1);
         siteVoice.currentTime = 0;
         siteVoice.play().catch(() => {});
+        recordHeadpatInteraction();
       }
       return;
     }

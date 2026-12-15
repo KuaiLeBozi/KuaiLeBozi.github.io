@@ -9,6 +9,7 @@ import "../styles/studio.css";
 import "../styles/gacha.css";
 import "../styles/security.css";
 import "../styles/ba-v3.css";
+import "../styles/playground.css";
 import LiveBackground from "../components/LiveBackground.astro";
 import EntryGate from "../components/EntryGate.astro";
 import FixedPlayer from "../components/FixedPlayer.astro";
@@ -99,6 +100,10 @@ const cspPolicy = [
           if (savedVfx === "off" || savedVfx === "on") {
             document.body.dataset.vfxMode = savedVfx;
           }
+          const savedLayout = localStorage.getItem("kb_layout_mode");
+          if (savedLayout === "left-peek" || savedLayout === "centered") {
+            document.body.dataset.layout = savedLayout;
+          }
           const rawSession = JSON.parse(
             sessionStorage.getItem("kb_sec_session_v1") ||
               localStorage.getItem("kb_sec_session_v1") ||
@@ -149,9 +154,11 @@ const cspPolicy = [
         <slot />
 
         <footer class="site-footer">
-          <span>© 2026 KuaileBozi · Shittim Chest OS v3.0 · Protected by Schale Security Gate</span>
+          <span>© 2026 KuaileBozi · Shittim Chest OS v3.2 · Protected by Schale Security Gate</span>
           <span>
-            <a href="/tools/logo/">🎨 BA Logo 生成器</a> ·
+            <a href="/playground/">🎮 沙勒游乐场</a> ·
+            <a href="/tools/momotalk/">💬 梗图工坊</a> ·
+            <a href="/tools/logo/">🎨 BA Logo</a> ·
             <a href="/moments/">✨ 碎碎念</a> ·
             <a href="/gacha/">💎 模拟抽卡</a> ·
             <a href="/studio/" data-owner-only>✎ 写博客 · </a>

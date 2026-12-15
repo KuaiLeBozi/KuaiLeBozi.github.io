@@ -1,0 +1,111 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout
+  title="基沃托斯迷你电玩厅 · Arcade"
+  description="游戏开发部出品的双模式网页小游戏：阿罗娜蓝信封拦截战 + 2048 沙勒合卡大作战，打破记录赢青辉石！"
+>
+  <section class="glass-card pg-wrap" data-arcade-root>
+    <div class="pg-head-bar">
+      <div>
+        <span class="eyebrow">GAME DEVELOPMENT DEPT // 基沃托斯迷你电玩厅</span>
+        <h1 class="pg-title">🕹️ 基沃托斯迷你电玩厅</h1>
+        <p class="pg-subtitle">
+          内含两款零依赖趣味小游戏：拍飞阿罗娜递来的蓝信封、或者用 2048 一路合出 3★ 泳装圣娅！高分直接兑换青辉石～
+        </p>
+      </div>
+
+      <div class="pg-wallet-cluster">
+        <span class="pg-stat-pill" id="arcadePyroxenePill">💎 24,000 青辉石</span>
+        <a class="btn-secondary" href="/playground/" style="min-height:36px;">← 游乐场</a>
+      </div>
+    </div>
+
+    <div class="arcade-tabs" role="tablist">
+      <button
+        type="button"
+        class="arcade-tab-btn is-active"
+        data-arcade-tab="envelope"
+        role="tab"
+        aria-selected="true"
+      >
+        💌 阿罗娜蓝信封拦截战
+      </button>
+      <button
+        type="button"
+        class="arcade-tab-btn"
+        data-arcade-tab="2048"
+        role="tab"
+        aria-selected="false"
+      >
+        🧩 2048：沙勒合卡大作战
+      </button>
+    </div>
+
+    <!-- Game 1: Arona Blue Envelope Reflex Interceptor -->
+    <div id="arcadePaneEnvelope" class="arcade-pane">
+      <div class="arcade-hud-row">
+        <div class="arcade-hud-pills">
+          <span class="pg-stat-pill" id="envScorePill">得分 0</span>
+          <span class="pg-stat-pill is-pink" id="envComboPill">连击 ×1</span>
+          <span class="pg-stat-pill" id="envTimerPill">⏱ 45s</span>
+          <span class="pg-stat-pill" id="envLivesPill">❤️❤️❤️</span>
+          <span class="pg-stat-pill" id="envBestPill">最高分 0</span>
+        </div>
+        <button id="envStartBtn" class="btn-pink" type="button">🚀 开始拦截战</button>
+      </div>
+
+      <div class="arcade-rule-bar">
+        <span>👆 <strong>点击/拍飞 💙 蓝信封 (+100)</strong> 与 <strong>💛 金信封 (+60)</strong> 防止它们落入什亭之匣；</span>
+        <span style="color:#db2777;"><strong>🌈 遇到粉紫 3★ 彩信封千万别拍！放它落入底槽收下 (+300 分)！</strong></span>
+      </div>
+
+      <div class="envelope-stage-wrap">
+        <canvas id="envelopeGameCanvas" class="envelope-canvas" width="760" height="440"></canvas>
+        <div id="envelopeOverlay" class="envelope-overlay">
+          <div class="envelope-overlay-card">
+            <h2 id="envelopeOverlayTitle">💌 阿罗娜蓝信封拦截战</h2>
+            <p id="envelopeOverlayDesc">
+              阿罗娜正准备给你塞满屏蓝光保底！在 45 秒内精准拍飞蓝信封、温柔接住彩光 3★ 信封，冲刺 1,200+ 分解锁「电玩部王牌」成就与青辉石奖励！
+            </p>
+            <button id="envelopeOverlayBtn" class="btn-primary" type="button">▶ 开始游戏</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game 2: 2048 Schale Card Merge -->
+    <div id="arcadePane2048" class="arcade-pane" hidden>
+      <div class="arcade-hud-row">
+        <div class="arcade-hud-pills">
+          <span class="pg-stat-pill" id="g2048ScorePill">分数 0</span>
+          <span class="pg-stat-pill is-pink" id="g2048BestPill">最高分 0</span>
+          <span class="pg-stat-pill" id="g2048MaxTilePill">最高合出 2</span>
+        </div>
+        <button id="g2048NewBtn" class="btn-primary" type="button">↺ 重新开局</button>
+      </div>
+
+      <div class="g2048-layout">
+        <div class="g2048-board-shell">
+          <div id="g2048Grid" class="g2048-grid" tabindex="0" aria-label="2048 棋盘，支持方向键、WASD 或触屏滑动"></div>
+          <div class="g2048-dpad" aria-label="方向控制">
+            <button type="button" class="studio-tool-btn" data-g2048-dir="up">↑</button>
+            <div class="g2048-dpad-mid">
+              <button type="button" class="studio-tool-btn" data-g2048-dir="left">←</button>
+              <button type="button" class="studio-tool-btn" data-g2048-dir="down">↓</button>
+              <button type="button" class="studio-tool-btn" data-g2048-dir="right">→</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="pg-panel g2048-legend">
+          <span class="panel-label">STUDENT TIER LADDER · 合成进化链</span>
+          <p style="margin:0;color:var(--muted);font-size:0.8rem;">
+            使用 <strong>方向键 / WASD / 手机滑动</strong> 合并相同学生，合出 256 / 512 / 1024 / 2048 时会立即空投青辉石！
+          </p>
+          <div id="g2048TierList" class="g2048-tier-list"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -634,6 +634,118 @@ export function initBlogStudio(
     if (imgDrawer) imgDrawer.hidden = !imgDrawer.hidden;
   });
 
+  // Visual MomoTalk Bubble Composer Mini-Drawer
+  const toggleMtDrawerBtn = document.getElementById("studioToggleMtDrawerBtn");
+  const mtDrawer = document.getElementById("studioMtDrawer");
+  const mtTitleInput = document.getElementById("studioMtTitle") as HTMLInputElement | null;
+  const mtLinesBox = document.getElementById("studioMtLinesBox");
+  const mtAddLineBtn = document.getElementById("studioMtAddLineBtn");
+  const mtInsertBtn = document.getElementById("studioMtInsertBtn");
+
+  interface MtDraftLine {
+    speaker: string;
+    side: "left" | "right";
+    text: string;
+  }
+
+  const mtSpeakerChoices = ["阿罗娜", "圣娅", "普拉娜", "老师", "圣园未花", "天童爱丽丝", "早濑优香", "空崎日奈", "小鸟游星野", "白子"];
+  const mtDraftLines: MtDraftLine[] = [
+    { speaker: "阿罗娜", side: "left", text: "老师，这一段原理解释得好清楚！" },
+    { speaker: "老师", side: "right", text: "把复杂问题拆成小模块，读起来就轻松多了～" },
+    { speaker: "圣娅", side: "left", text: "一边喝茶一边读博客确实很惬意呢。" },
+  ];
+
+  function renderMtDraftLines() {
+    if (!mtLinesBox) return;
+    mtLinesBox.replaceChildren(
+      ...mtDraftLines.map((line, idx) => {
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.flexWrap = "wrap";
+        row.style.gap = "6px";
+        row.style.alignItems = "center";
+
+        const spSelect = document.createElement("select");
+        spSelect.className = "studio-tool-select";
+        mtSpeakerChoices.forEach((sp) => {
+          const opt = document.createElement("option");
+          opt.value = sp;
+          opt.textContent = sp;
+          if (sp === line.speaker) opt.selected = true;
+          spSelect.appendChild(opt);
+        });
+        spSelect.addEventListener("change", () => {
+          line.speaker = spSelect.value;
+          if (line.speaker === "老师") {
+            line.side = "right";
+            sideBtn.textContent = "右侧 ▸";
+          }
+        });
+
+        const sideBtn = document.createElement("button");
+        sideBtn.type = "button";
+        sideBtn.className = "studio-tool-btn";
+        sideBtn.textContent = line.side === "right" ? "右侧 ▸" : "◂ 左侧";
+        sideBtn.addEventListener("click", () => {
+          line.side = line.side === "right" ? "left" : "right";
+          sideBtn.textContent = line.side === "right" ? "右侧 ▸" : "◂ 左侧";
+        });
+
+        const txt = document.createElement("input");
+        txt.type = "text";
+        txt.className = "studio-input";
+        txt.style.height = "30px";
+        txt.style.flex = "1 1 200px";
+        txt.style.fontSize = "0.82rem";
+        txt.placeholder = "输入角色台词...";
+        txt.value = line.text;
+        txt.addEventListener("input", () => {
+          line.text = txt.value;
+        });
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "studio-tool-btn";
+        rmBtn.textContent = "✕";
+        rmBtn.title = "删除这一行";
+        rmBtn.addEventListener("click", () => {
+          if (mtDraftLines.length <= 1) return;
+          mtDraftLines.splice(idx, 1);
+          renderMtDraftLines();
+        });
+
+        row.append(spSelect, sideBtn, txt, rmBtn);
+        return row;
+      })
+    );
+  }
+
+  toggleMtDrawerBtn?.addEventListener("click", () => {
+    if (!mtDrawer) return;
+    mtDrawer.hidden = !mtDrawer.hidden;
+    if (!mtDrawer.hidden) renderMtDraftLines();
+  });
+
+  mtAddLineBtn?.addEventListener("click", () => {
+    mtDraftLines.push({ speaker: "阿罗娜", side: "left", text: "" });
+    renderMtDraftLines();
+  });
+
+  mtInsertBtn?.addEventListener("click", () => {
+    const title = (mtTitleInput?.value || "阿罗娜的小剧场").trim();
+    const lines = mtDraftLines
+      .filter((l) => l.text.trim().length > 0)
+      .map((l) => `${l.side === "right" ? "> " : ""}${l.speaker}: ${l.text.trim()}`);
+    if (lines.length === 0) {
+      showToast("请至少填写一句角色台词～");
+      return;
+    }
+    const block = `\n:::momotalk ${title}\n${lines.join("\n")}\n:::\n`;
+    transformSelection(() => ({ text: block }));
+    if (mtDrawer) mtDrawer.hidden = true;
+    showToast("💬 已插入可视化编排的 MomoTalk 剧场！");
+  });
+
   insertUrlImgBtn?.addEventListener("click", () => {
     const url = window.prompt("粘贴图片链接 URL（例如 https://... 或 /media/kuailebozi-icon-512.png）：");
     if (!url) return;

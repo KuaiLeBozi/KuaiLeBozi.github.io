@@ -33,7 +33,21 @@ import { MUSIC_TRACKS } from "../data/site";
       <canvas class="music-visualizer-canvas" id="musicVisualizer" width="268" height="30"></canvas>
     </div>
 
-    <div class="music-controls" aria-label="曲目切换">
+    <div class="music-progress-row" aria-label="播放进度">
+      <span class="music-time-label" id="musicCurrentTime">00:00</span>
+      <input
+        id="musicProgressSlider"
+        class="music-progress-slider"
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        aria-label="拖动跳转播放进度"
+      />
+      <span class="music-time-label" id="musicDurationTime">00:00</span>
+    </div>
+
+    <div class="music-controls" aria-label="曲目切换与循环模式">
       <button class="music-control" id="musicPrev" type="button" aria-label="上一首">&lt;</button>
       <select class="music-select" id="musicSelect" aria-label="选择曲目">
         {MUSIC_TRACKS.map((track, idx) => (
@@ -41,6 +55,15 @@ import { MUSIC_TRACKS } from "../data/site";
         ))}
       </select>
       <button class="music-control" id="musicNext" type="button" aria-label="下一首">&gt;</button>
+      <button
+        class="music-control music-mode-btn"
+        id="musicModeBtn"
+        type="button"
+        aria-label="播放模式：列表循环"
+        title="点击切换播放模式（列表循环 / 单曲循环 / 随机播放）"
+      >
+        🔁
+      </button>
     </div>
 
     <div class="music-volume-row" aria-label="音量调节">

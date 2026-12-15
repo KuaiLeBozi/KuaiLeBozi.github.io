@@ -34,25 +34,25 @@ const tagCounts = collectTagCounts(allPosts);
         <a class="btn-primary" href="/posts/" data-non-owner-only>📖 浏览文章</a>
         <a class="btn-primary" href="/studio/" data-owner-only>✎ 写新博客</a>
         <a class="btn-pink" href="/gacha/">💎 3D 十连抽卡</a>
-        <a class="btn-secondary" href="/tools/logo/">🎨 BA Logo / 封面工坊</a>
+        <a class="btn-secondary" href="/playground/">🎮 沙勒游乐场</a>
       </div>
     </div>
 
     <div class="hero-bento-mini">
-      <a class="bento-tile" href="/gacha/">
-        <small>RECRUITMENT · 3D</small>
-        <strong>💎 阿罗娜抽卡机</strong>
-        <span>高清立绘 · 3D信封 · 战报图</span>
+      <a class="bento-tile" href="/focus/">
+        <small>STUDY ROOM · 赚青辉石</small>
+        <strong>🍅 沙勒专注自习室</strong>
+        <span>番茄钟 · 0KB海浪雨声白噪音</span>
       </a>
-      <a class="bento-tile" href="/tools/logo/">
-        <small>DESIGN LAB</small>
-        <strong>🎨 BA 封面生成器</strong>
-        <span>双色斜体光环 · 透明 PNG</span>
+      <a class="bento-tile" href="/arcade/">
+        <small>MINI ARCADE · 2 GAMES</small>
+        <strong>🕹️ 基沃托斯电玩厅</strong>
+        <span>蓝信封拦截战 · 2048合圣娅</span>
       </a>
-      <a class="bento-tile" href="/moments/">
-        <small>MOMENTS FEED</small>
-        <strong>✨ 基沃托斯碎碎念</strong>
-        <span>图文碎片动态 · 摸鱼灵感</span>
+      <a class="bento-tile" href="/tools/momotalk/">
+        <small>SKIT & LOGO LAB</small>
+        <strong>💬 MomoTalk 梗图工坊</strong>
+        <span>对话气泡 · 羁绊卡片 · PNG导出</span>
       </a>
       <button
         class="bento-tile"
@@ -62,7 +62,7 @@ const tagCounts = collectTagCounts(allPosts);
       >
         <small>TERMINAL · CTRL+K</small>
         <strong>🔍 什亭之匣终端</strong>
-        <span>搜文章 · 切主题 · 控音乐</span>
+        <span>搜文章 · 切主题 · 切居中布局</span>
       </button>
     </div>
   </section>
@@ -101,11 +101,11 @@ const tagCounts = collectTagCounts(allPosts);
           点击下方按钮，看看今天写代码还是抽卡更容易出彩光～
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="btn-secondary" id="homeFortuneBtn" type="button" style="flex:1;">
-            ✨ 抽今日运势
+          <button class="btn-secondary" id="homeFortuneBtn" type="button" style="flex:1;white-space:nowrap;padding:8px 10px;font-size:0.84rem;">
+            ✨ 抽手气签
           </button>
-          <a class="btn-pink" href="/gacha/" style="flex:1;">
-            去抽十连 →
+          <a class="btn-pink" href="/gacha/" style="flex:1;white-space:nowrap;padding:8px 10px;font-size:0.84rem;">
+            去十连 →
           </a>
         </div>
       </section>
@@ -135,6 +135,12 @@ const tagCounts = collectTagCounts(allPosts);
           </a>
           <a class="btn-secondary" href="/security/" style="justify-content:flex-start;" data-owner-only>
             🛡️ 打开全站安全与留言闸门
+          </a>
+          <a class="btn-secondary" href="/playground/" style="justify-content:flex-start;">
+            🎮 进入沙勒游乐场（语音盒/像素画板/成就墙）
+          </a>
+          <a class="btn-secondary" href="/terminal/" style="justify-content:flex-start;">
+            🖥️ 打开什亭之匣极客命令行终端
           </a>
           <a class="btn-secondary" href="/moments/" style="justify-content:flex-start;">
             ✨ 逛逛基沃托斯碎碎念动态

@@ -267,7 +267,7 @@ const serializedPosts = allPosts
           </button>
           <button type="button" class="studio-tool-btn" data-insert="callout-blue">💠 蓝提示框</button>
           <button type="button" class="studio-tool-btn" data-insert="callout-pink">🌸 粉贴士框</button>
-          <button type="button" class="studio-tool-btn" data-insert="momotalk">💬 MomoTalk剧场</button>
+          <button type="button" class="studio-tool-btn" id="studioToggleMtDrawerBtn">💬 MomoTalk剧场</button>
           <button type="button" class="studio-tool-btn" data-insert="spoiler">🎁 折叠彩蛋</button>
           <button type="button" class="studio-tool-btn" data-insert="checklist">☑ 待办</button>
           <button type="button" class="studio-tool-btn" data-insert="codeblock">💻 代码块</button>
@@ -304,6 +304,32 @@ const serializedPosts = allPosts
           <input id="studioImageInput" type="file" accept="image/*" multiple hidden />
         </label>
         <button type="button" class="studio-tool-btn" id="studioInsertUrlImgBtn">🔗 插入外链图</button>
+      </div>
+
+      <!-- Visual MomoTalk Bubble Composer Mini-Drawer -->
+      <div class="studio-img-drawer" id="studioMtDrawer" style="flex-direction:column;align-items:stretch;gap:8px;" hidden>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:1 1 240px;">
+            <span style="font-size:0.8rem;color:var(--blue-900);font-weight:700;">💬 剧场标题：</span>
+            <input
+              id="studioMtTitle"
+              class="studio-input"
+              type="text"
+              style="height:30px;flex:1 1 180px;font-size:0.82rem;"
+              value="阿罗娜的技术小剧场"
+            />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="studio-tool-btn" id="studioMtAddLineBtn">+ 添加一句对话</button>
+            <button type="button" class="btn-pink" id="studioMtInsertBtn" style="min-height:30px;padding:4px 12px;font-size:0.8rem;">
+              ✨ 插入 :::momotalk 块
+            </button>
+            <a class="studio-tool-btn" href="/tools/momotalk/" style="display:inline-flex;align-items:center;">
+              独立梗图工坊 ↗
+            </a>
+          </div>
+        </div>
+        <div id="studioMtLinesBox" style="display:grid;gap:6px;"></div>
       </div>
     </div>
 
